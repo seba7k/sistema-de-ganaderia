@@ -12,6 +12,7 @@ import 'package:terreno/src/estado/estado.dart';
 import 'package:terreno/src/estado/sincronizacion.dart';
 import 'package:terreno/src/modelos/modelos.dart';
 import 'package:terreno/src/modelos/tareas_animal.dart';
+import 'package:terreno/src/modelos/tareas_manejo.dart';
 
 import 'datos_ejemplo.dart';
 
@@ -30,6 +31,17 @@ void main() {
   late ServidorFalso servidor;
   late AlmacenSesionEnMemoria almacenSesion;
   late AlmacenLocalEnMemoria almacenLocal;
+
+  test('DIIO usa el formato del catálogo y traslado evita identificadores ambiguos', () {
+    expect(normalizarDiio(' cl 123 '), 'CL123');
+    expect(cumpleFormatoDiio('CL123', r'/^CL\d{3}$/'), isTrue);
+    expect(cumpleFormatoDiio('CL12', r'/^CL\d{3}$/'), isFalse);
+    expect(cumpleFormatoDiio('CL123', r'/\ACL\d{3}\z/'), isNull);
+    const a = Animal(id: 1, diio: 'A-12', eid: '123456789012345', sexo: 'HEMBRA', categoria: 'VACA');
+    const b = Animal(id: 2, interno: 'A-12', sexo: 'HEMBRA', categoria: 'VACA');
+    expect(identificacionTraslado(a, [a, b]), a.eid);
+    expect(identificacionTraslado(b, [a, b]), isNull);
+  });
 
   test('el aviso de peso toma el último pendiente anterior y omite el rechazado', () {
     final animal = Catalogo.fromJson(catalogoEjemplo()).animales.first;
@@ -174,6 +186,120 @@ void main() {
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     expect(find.text('Hola, Juan'), findsOneWidget);
+  });
+
+  testWidgets('alimentación encola la ración por corral y la baja espera confirmación', (tester) async {
+    final db = BaseLocal(NativeDatabase.memory());
+    addTearDown(db.close);
+    final cola = ColaDePrueba(db);
+    await abrirApp(tester, cola: cola);
+    await ingresar(tester);
+
+    Future<void> tocar(Finder campo) async {
+      await tester.scrollUntilVisible(campo.hitTestable(), 160, scrollable: find.byType(Scrollable).first);
+      await tester.pumpAndSettle();
+      await tester.tap(campo);
+      await tester.pumpAndSettle();
+    }
+
+    await abrirTarea(tester, 'ENTREGA');
+    await tocar(find.text('Corral'));
+    await tocar(find.byKey(const Key('corral_id')));
+    await tester.tap(find.text('Corral 2 (55/60)').last);
+    await tester.pumpAndSettle();
+    await tocar(find.byKey(const Key('racion_id')));
+    await tester.tap(find.text('Terminación').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('cantidad')), '20,5');
+    await tocar(find.byKey(const Key('guardar-manejo')));
+    expect(cola.registros.single.$1, 'ENTREGA');
+    expect(cola.registros.single.$2, containsPair('corral_id', 2));
+    expect(cola.registros.single.$2, containsPair('racion_id', 1));
+    expect(cola.registros.single.$2, containsPair('cantidad', 20.5));
+    expect(cola.registros.single.$2, isNot(contains('kg_planificados')));
+
+    await abrirTarea(tester, 'BAJA');
+    await tester.enterText(find.byKey(const Key('buscar-manejo')), 't-12');
+    await tester.pumpAndSettle();
+    await tocar(find.byKey(const Key('manejo-animal-11')));
+    await tocar(find.byKey(const Key('guardar-manejo')));
+    expect(cola.registros, hasLength(1));
+    await tester.tap(find.text('Confirmar baja'));
+    await tester.pumpAndSettle();
+    expect(cola.registros.last.$1, 'BAJA');
+    expect(cola.registros.last.$2, containsPair('animal_id', 11));
+  });
+
+  testWidgets('tratamiento, traslado y alta generan los campos del contrato', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(800, 1500);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    final db = BaseLocal(NativeDatabase.memory());
+    addTearDown(db.close);
+    final cola = ColaDePrueba(db);
+    const operaciones = ['TRATAMIENTO', 'TRASLADO', 'ANIMAL'];
+    final catalogo = catalogoEjemplo(operaciones: operaciones)
+      ..['formato_diio'] = r'/^CL\d{3}$/';
+    (catalogo['corrales'] as List).add({'id': 3, 'nombre': 'Corral 3', 'tipo': 'CORRAL', 'capacidad': 20, 'ocupacion': 2});
+    servidor.sesion = (_) => json(sesionEjemplo(operaciones: operaciones));
+    servidor.catalogo = (_) => json(catalogo);
+    await abrirApp(tester, cola: cola);
+    await ingresar(tester);
+
+    Future<void> seleccionar(String id, String etiqueta) async {
+      await tester.tap(find.byKey(Key(id)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(etiqueta).last);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> animal(String valor, int id) async {
+      await tester.enterText(find.byKey(const Key('buscar-manejo')), valor);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(Key('manejo-animal-$id')));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> guardarManejo() async {
+      await tester.tap(find.byKey(const Key('guardar-manejo')));
+      await tester.pumpAndSettle();
+    }
+
+    await abrirTarea(tester, 'TRATAMIENTO');
+    await animal('A-0143', 10);
+    await seleccionar('insumo_id', 'Ivermectina 1%');
+    await tester.enterText(find.byKey(const Key('dosis')), '12,5');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Carencia: 35 días'), findsOneWidget);
+    await guardarManejo();
+    expect(cola.registros.last.$1, 'TRATAMIENTO');
+    expect(cola.registros.last.$2, containsPair('animal_id', 10));
+    expect(cola.registros.last.$2, containsPair('insumo_id', 4));
+    expect(cola.registros.last.$2, containsPair('dosis', 12.5));
+
+    await abrirTarea(tester, 'TRASLADO');
+    await seleccionar('destino_id', 'Corral 3 (2/20)');
+    await animal('A-0143', 10);
+    await animal('T-12', 11);
+    await guardarManejo();
+    expect(cola.registros.last.$1, 'TRASLADO');
+    expect(cola.registros.last.$2, containsPair('destino_id', 3));
+    expect(cola.registros.last.$2, containsPair('identificaciones', ['A-0143', 'T-12']));
+
+    await abrirTarea(tester, 'ANIMAL');
+    await seleccionar('sexo', 'Hembra');
+    await seleccionar('categoria', 'Ternera');
+    await tester.enterText(find.byKey(const Key('peso_ingreso_kg')), '90');
+    await tester.enterText(find.byKey(const Key('caravana_visual')), 'CL12');
+    await guardarManejo();
+    expect(find.text('El DIIO no coincide con el formato del campo.'), findsOneWidget);
+    expect(cola.registros, hasLength(2));
+    await tester.enterText(find.byKey(const Key('caravana_visual')), ' cl 123 ');
+    await guardarManejo();
+    expect(cola.registros.last.$1, 'ANIMAL');
+    expect(cola.registros.last.$2, containsPair('caravana_visual', 'CL123'));
+    expect(cola.registros.last.$2, containsPair('peso_ingreso_kg', 90.0));
   });
 
   testWidgets('pesaje encuentra por EID y encola el cambio anormal solo tras confirmarlo', (tester) async {

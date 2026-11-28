@@ -88,7 +88,7 @@ class PantallaInicio extends ConsumerWidget {
                       final String aviso;
                       if (catalogo == null) {
                         aviso = 'Faltan los datos del campo: conectate y actualizá.';
-                      } else if (!tareasPorAnimal.contains(tarea.tipo)) {
+                      } else if (!tareasPorAnimal.contains(tarea.tipo) && !tareasDeManejo.contains(tarea.tipo)) {
                         aviso = '«${tarea.titulo}» llega en una próxima versión de la app.';
                       } else if ((sesion.usuario.organizacionId ?? 0) <= 0) {
                         aviso = 'Actualizá el servidor y descargá los datos del campo para habilitar los registros.';

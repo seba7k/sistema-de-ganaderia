@@ -115,7 +115,7 @@ lista de identificaciones.
 | `PARTO` | registrar_parto | `vaca_id`, `fecha`, `resultado` (VIVO, MUERTO, ABORTO); si nace: `sexo`, `peso_nacimiento`, `ternero_debil` (bool). Opcionales: `dificultad`, `observaciones` |
 | `SECADO` | registrar_secado | `animal_id`, `fecha` |
 | `NOTA` | registrar_nota | `animal_id`, `fecha`, `texto` |
-| `ANIMAL` | registrar_animal | `caravana_visual` o `numero_interno` (o `eid`), `sexo`, `categoria`, `etapa`, `origen`, `fecha_ingreso`, `peso_ingreso_kg`; opcionales `corral_id`, `fecha_nacimiento`, `raza` |
+| `ANIMAL` | registrar_animal | `caravana_visual` o `numero_interno`, `sexo`, `categoria`, `etapa`, `origen`, `fecha_ingreso`, `peso_ingreso_kg`; opcionales `eid`, `corral_id`, `fecha_nacimiento`, `raza` |
 | `TRATAMIENTO` | registrar_tratamiento (gestión avanzada) | `insumo_id`, `fecha`, `dosis`, `tipo`, `via`, `diagnostico`, y `animal_id` **o** `corral_id` |
 | `ENTREGA` | registrar_entrega | `racion_id`, `fecha`, `cantidad`, `unidad` (KG, T), `base` (TAL_CUAL, MATERIA_SECA), `numero_entrega`, y `animal_id` **o** `corral_id`; opcional `kg_planificados` (si falta, el servidor lo calcula) |
 | `TRASLADO` | registrar_traslado | `destino_id` (corral), `fecha`, `identificaciones` (lista) |

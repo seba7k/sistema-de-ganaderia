@@ -27,6 +27,7 @@ const tareas = <Tarea>[
 ];
 
 const tareasPorAnimal = {'PESADA', 'NOTA', 'SECADO', 'PARTO'};
+const tareasDeManejo = {'ENTREGA', 'TRATAMIENTO', 'TRASLADO', 'ANIMAL', 'BAJA'};
 
 /// Las tareas que puede hacer quien tiene estas operaciones permitidas.
 List<Tarea> tareasPermitidas(List<String> operaciones) =>

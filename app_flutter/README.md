@@ -14,7 +14,8 @@ Esta carpeta **no se sube al hosting**: el `.htaccess` la bloquea igual.
 | 1 | Ingreso (con elección de organización), token seguro, catálogo guardado, inicio con las tareas del rol, cerrar sesión | Hecha |
 | 2 | Cola sin señal y sincronización | Hecha |
 | 3 | Búsqueda por DIIO, EID o número interno, pesaje, nota, secado y parto | Hecha |
-| 4 a 6 | Tareas de manejo, validación MVA, salida, cámara y bastón RFID | Pendiente |
+| 4 | Alimentación, tratamiento, traslado, alta y baja por muerte | Hecha |
+| 5 a 6 | Validación MVA, salida, cámara y bastón RFID | Pendiente |
 
 Para habilitar los envíos, el servidor debe incluir `usuario.organizacion_id`
 en las respuestas de sesión y catálogo. Las sesiones guardadas por la etapa 1
@@ -26,6 +27,11 @@ Desde **Inicio**, elegí una tarea, buscá el animal en el catálogo guardado y
 registrá los datos. El pesaje pide confirmar un cambio anormal según el
 catálogo y los pesajes pendientes. Si al sincronizar el servidor compara con
 un pesaje más reciente, puede solicitar la confirmación en **Envíos**.
+
+Alimentación y tratamiento permiten elegir un animal o un corral. La app
+muestra la conversión de la ración y el stock y retiro estimados del producto
+con los datos del catálogo. El servidor verifica los valores al sincronizar.
+El traslado admite varios animales y la baja por muerte requiere confirmación.
 
 ## Estructura
 

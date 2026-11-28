@@ -11,6 +11,7 @@ import '../modelos/tareas_animal.dart';
 import '../tareas.dart';
 import 'inicio.dart';
 import 'tarea_animal.dart';
+import 'tarea_manejo.dart';
 
 class TerrenoConSesion extends ConsumerStatefulWidget {
   const TerrenoConSesion({super.key});
@@ -86,7 +87,9 @@ class _TerrenoConSesionState extends ConsumerState<TerrenoConSesion> {
         if (!salio && _enEnvios) _volver();
       },
       child: switch ((tarea, _enEnvios)) {
-        (final tarea?, _) => PantallaTareaAnimal(tarea: tarea, volver: _volver),
+        (final tarea?, _) when tareasPorAnimal.contains(tarea.tipo) =>
+          PantallaTareaAnimal(tarea: tarea, volver: _volver),
+        (final tarea?, _) => PantallaTareaManejo(tarea: tarea, volver: _volver),
         (_, true) => PantallaEnvios(volver: _volver),
         _ => PantallaInicio(
           abrirEnvios: () => setState(() => _enEnvios = true),
@@ -112,6 +115,10 @@ class PantallaEnvios extends ConsumerWidget {
     final animales = <int, String>{
       if (catalogo != null)
         for (final animal in catalogo.animales) animal.id: animal.nombre,
+    };
+    final corrales = <int, String>{
+      if (catalogo != null)
+        for (final corral in catalogo.corrales) corral.id: corral.nombre,
     };
     final registros = envios.value ?? const <Envio>[];
     final enviable = registros.any((envio) => envio.estado != 'RECHAZADA');
@@ -154,7 +161,7 @@ class PantallaEnvios extends ConsumerWidget {
                 subtitle: Text(
                   [
                     fechaHoraCorta(envio.registradoEn),
-                    ?_detalleAnimal(envio, animales),
+                    ?_detalleRegistro(envio, animales, corrales),
                     switch (envio.estado) {
                       'ERROR' => 'Se volverá a intentar',
                       'RECHAZADA' => 'Rechazado',
@@ -187,14 +194,29 @@ class PantallaEnvios extends ConsumerWidget {
     );
   }
 
-  String? _detalleAnimal(Envio envio, Map<int, String> animales) {
-    if (!tareasPorAnimal.contains(envio.tipo)) return null;
+  String? _detalleRegistro(
+    Envio envio,
+    Map<int, String> animales,
+    Map<int, String> corrales,
+  ) {
+    if (!tareasPorAnimal.contains(envio.tipo) &&
+        !tareasDeManejo.contains(envio.tipo)) {
+      return null;
+    }
     final datos = jsonDecode(envio.datos) as Map<String, dynamic>;
     final id = datos['animal_id'] ?? datos['vaca_id'];
-    final fecha = datos['fecha'];
-    if (id is! int || fecha is! String) return null;
-    final nombre = animales[id] ?? '#$id';
-    return '$nombre · ${fechaVisible(fecha)}';
+    final corral = datos['corral_id'] ?? datos['destino_id'];
+    final fecha = datos['fecha'] ?? datos['fecha_ingreso'];
+    final altas = datos['caravana_visual'] ?? datos['numero_interno'];
+    final lista = datos['identificaciones'];
+    final detalle = [
+      if (id is int) animales[id] ?? 'Animal #$id',
+      if (lista is List && lista.isNotEmpty) '${lista.length} animal(es)',
+      if (altas is String) altas,
+      if (corral is int) corrales[corral] ?? 'Corral #$corral',
+      if (fecha is String) fechaVisible(fecha),
+    ];
+    return detalle.isEmpty ? null : detalle.join(' · ');
   }
 
   Future<void> _resolver(
