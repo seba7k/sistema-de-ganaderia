@@ -17,6 +17,10 @@ $errores_instalacion = [];
 $previo = [];
 
 if ($instalacion && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (strlen(CLAVE_INSTALACION) < 20 || !is_string($_POST['clave_instalacion'] ?? null)
+        || !hash_equals(CLAVE_INSTALACION, $_POST['clave_instalacion'])) {
+        $errores_instalacion[] = 'Revisá la clave de instalación configurada en el servidor.';
+    }
     foreach (['organizacion', 'nombre', 'apellido', 'email'] as $campo) {
         $previo[$campo] = is_string($_POST[$campo] ?? null) ? trim($_POST[$campo]) : '';
     }
@@ -45,27 +49,32 @@ if ($instalacion && $_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if ($errores_instalacion === []) {
-        en_transaccion(static function () use ($previo, $clave): void {
-            // Se vuelve a contar ya adentro: si dos personas abren el sitio recién
-            // subido a la vez, solo la primera crea el administrador.
-            if ((int) valor('SELECT COUNT(*) FROM usuarios') > 0) {
-                return;
-            }
-            consultar('INSERT INTO organizaciones (nombre) VALUES (?)', [$previo['organizacion']]);
-            $organizacion_id = ultimo_id();
-            consultar(
-                'INSERT INTO establecimientos (organizacion_id, nombre) VALUES (?, ?)',
-                [$organizacion_id, $previo['organizacion']],
-            );
-            consultar(
-                'INSERT INTO usuarios (email, password_hash, nombre, apellido) VALUES (?, ?, ?, ?)',
-                [mb_strtolower($previo['email']), hash_password($clave), $previo['nombre'], $previo['apellido']],
-            );
-            consultar(
-                'INSERT INTO membresias (organizacion_id, usuario_id, rol) VALUES (?, ?, ?)',
-                [$organizacion_id, ultimo_id(), 'ADMINISTRADOR'],
-            );
-        });
+        $liberar = tomar_candado(db());
+        try {
+            en_transaccion(static function () use ($previo, $clave): void {
+                // Se vuelve a contar ya adentro: si dos personas abren el sitio recién
+                // subido a la vez, solo la primera crea el administrador.
+                if ((int) valor('SELECT COUNT(*) FROM usuarios') > 0) {
+                    return;
+                }
+                consultar('INSERT INTO organizaciones (nombre) VALUES (?)', [$previo['organizacion']]);
+                $organizacion_id = ultimo_id();
+                consultar(
+                    'INSERT INTO establecimientos (organizacion_id, nombre) VALUES (?, ?)',
+                    [$organizacion_id, $previo['organizacion']],
+                );
+                consultar(
+                    'INSERT INTO usuarios (email, password_hash, nombre, apellido) VALUES (?, ?, ?, ?)',
+                    [mb_strtolower($previo['email']), hash_password($clave), $previo['nombre'], $previo['apellido']],
+                );
+                consultar(
+                    'INSERT INTO membresias (organizacion_id, usuario_id, rol) VALUES (?, ?, ?)',
+                    [$organizacion_id, ultimo_id(), 'ADMINISTRADOR'],
+                );
+            });
+        } finally {
+            $liberar();
+        }
 
         $resultado = intentar_login($previo['email'], $clave);
         if ($resultado['ok'] ?? false) {
@@ -153,6 +162,10 @@ $cuentas = [
   <form class="tarjeta-ingreso" method="post" action="<?= h(url('/ingresar')) ?>">
     <input type="hidden" name="csrf" value="<?= h(token_csrf()) ?>">
     <h1>Primera configuración</h1>
+    <div class="campo">
+      <label for="clave-instalacion">Clave de instalación de config.php</label>
+      <input id="clave-instalacion" name="clave_instalacion" type="password" autocomplete="off" required>
+    </div>
     <p class="lema">Creá el campo y la cuenta de administrador. Después vas a poder dar acceso al resto del equipo.</p>
 
     <?php if ($errores_instalacion !== []): ?>

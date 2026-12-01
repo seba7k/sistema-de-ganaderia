@@ -9,7 +9,8 @@
    los teléfonos descartan la copia vieja.
    ============================================================ */
 
-const VERSION = 'terreno-2.7.0';
+const PREFIJO = 'ganaderia-terreno:' + self.registration.scope + ':';
+const VERSION = PREFIJO + '2.8.0';
 const ARCHIVOS = ['./', 'index.html', 'app.css', 'app.js', 'lector.js', 'manifest.webmanifest', 'icono-192.png', 'icono-512.png'];
 
 self.addEventListener('install', (evento) => {
@@ -23,7 +24,7 @@ self.addEventListener('install', (evento) => {
 self.addEventListener('activate', (evento) => {
   evento.waitUntil(
     caches.keys()
-      .then((claves) => Promise.all(claves.filter((clave) => clave !== VERSION).map((clave) => caches.delete(clave))))
+      .then((claves) => Promise.all(claves.filter((clave) => clave.startsWith(PREFIJO) && clave !== VERSION).map((clave) => caches.delete(clave))))
       .then(() => self.clients.claim()),
   );
 });

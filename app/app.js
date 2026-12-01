@@ -145,7 +145,8 @@
   const corralPorId = (id) => (estado.catalogo?.corrales || []).find((c) => c.id === id);
   const nombreAnimal = (a) => (a ? a.diio || a.interno || a.eid || '#' + a.id : '—');
   const nombreCorral = (id) => corralPorId(id)?.nombre || 'sin corral';
-  const esMia = (op) => !!estado.sesion && op.usuario_id === estado.sesion.usuario.id;
+  const esMia = (op) => !!estado.sesion && op.usuario_id === estado.sesion.usuario.id
+    && Number.isInteger(op.organizacion_id) && op.organizacion_id === estado.sesion.usuario.organizacion_id;
   const porEnviar = () => estado.cola.filter((op) => esMia(op) && op.estado !== 'RECHAZADA');
 
   /* Validación MVA. Lo que ya está en la cola del teléfono —por enviar o
@@ -200,7 +201,9 @@
   }
 
   async function descargarCatalogo() {
+    const sesion = estado.sesion;
     const datos = await api('catalogo');
+    if (sesion !== estado.sesion) return;
     estado.catalogo = datos;
     estado.sesion.usuario = datos.usuario || estado.sesion.usuario;
     estado.sesion.operaciones = datos.operaciones || estado.sesion.operaciones;
@@ -220,6 +223,7 @@
       return;
     }
 
+    const sesion = estado.sesion;
     estado.sincronizando = true;
     refrescarCabecera();
     let enviados = 0;
@@ -227,12 +231,14 @@
     try {
       const pendientes = porEnviar().sort((a, b) => a.registrado_en.localeCompare(b.registrado_en));
       for (let i = 0; i < pendientes.length; i += 50) {
+        if (sesion !== estado.sesion) return;
         const tanda = pendientes.slice(i, i + 50);
         const respuesta = await api('sincronizar', {
           metodo: 'POST',
           cuerpo: { operaciones: tanda.map(({ uuid, tipo, datos, registrado_en }) => ({ uuid, tipo, datos, registrado_en })) },
         });
 
+        if (sesion !== estado.sesion) return;
         for (const resultado of respuesta.resultados) {
           const op = estado.cola.find((o) => o.uuid === resultado.uuid);
           if (!op) continue;
@@ -253,6 +259,7 @@
         }
       }
 
+      if (sesion !== estado.sesion) return;
       await descargarCatalogo();
 
       const rechazadas = estado.cola.filter((o) => esMia(o) && o.estado === 'RECHAZADA').length;
@@ -260,6 +267,7 @@
       else if (enviados) aviso('✔ ' + enviados + ' registro(s) enviados. Datos al día.', 'ok');
       else if (manual) aviso('✔ Datos del campo al día.', 'ok');
     } catch (error) {
+      if (sesion !== estado.sesion) return;
       if (error.status === 401) {
         estado.sincronizando = false;
         return sesionVencida(error.message);
@@ -286,10 +294,14 @@
    * el siguiente registro vea el cambio aunque todavía no se haya enviado.
    */
   async function registrar(tipo, datos, resumen, alGuardar) {
+    if (!Number.isInteger(estado.sesion?.usuario.organizacion_id)) {
+      aviso('Ingresá nuevamente para identificar la organización.', 'error');
+      return;
+    }
     const op = {
       uuid: nuevoUuid(), tipo, datos, resumen,
       registrado_en: ahora(), estado: 'PENDIENTE', mensaje: null,
-      usuario_id: estado.sesion.usuario.id,
+      usuario_id: estado.sesion.usuario.id, organizacion_id: estado.sesion.usuario.organizacion_id,
     };
     await BD.encolar(op);
     estado.cola.push(op);
@@ -732,7 +744,7 @@
 
     pendientes() {
       const mias = estado.cola.filter(esMia).sort((a, b) => a.registrado_en.localeCompare(b.registrado_en));
-      const ajenas = estado.cola.length - mias.length;
+      const anteriores = estado.cola.filter((op) => op.usuario_id === estado.sesion.usuario.id && !op.organizacion_id).length;
       return '<main class="pantalla">'
         + '<p class="nota">' + (navigator.onLine
           ? 'Hay señal: lo pendiente se envía solo.'
@@ -751,7 +763,7 @@
                 + '<button type="button" class="boton peligro" data-accion="descartar" data-uuid="' + op.uuid + '">Descartar</button></div>'
               : '<div class="estado">' + (op.estado === 'ERROR' ? 'Falló el envío: se reintenta solo' : 'Por enviar') + '</div>')
             + '</li>').join('') + '</ul>')
-        + (ajenas ? '<p class="nota">Hay ' + ajenas + ' registro(s) de otra persona en este teléfono: se envían cuando esa persona ingrese.</p>' : '')
+        + (anteriores ? '<p class="nota">Hay ' + anteriores + ' registro(s) anteriores sin organización identificada. Se conservan en este teléfono. Revisalos con el administrador antes de volver a registrarlos.</p>' : '')
         + '<p class="nota">Datos del campo actualizados el ' + (estado.catalogo ? fechaHora(estado.catalogo.generado_en) : '—') + '.</p>'
         + '</main>';
     },
@@ -914,7 +926,7 @@
     },
 
     reintentar: async (el) => {
-      const op = estado.cola.find((o) => o.uuid === el.dataset.uuid);
+      const op = estado.cola.find((o) => esMia(o) && o.uuid === el.dataset.uuid);
       if (!op) return;
       if (op.requiere_confirmacion) op.datos = { ...op.datos, confirmar: true };
       op.estado = 'PENDIENTE';
@@ -926,7 +938,7 @@
     },
 
     descartar: (el) => {
-      const op = estado.cola.find((o) => o.uuid === el.dataset.uuid);
+      const op = estado.cola.find((o) => esMia(o) && o.uuid === el.dataset.uuid);
       if (!op) return;
       confirmar({
         titulo: 'Descartar registro',
@@ -954,6 +966,7 @@
       boton.textContent = 'Ingresando…';
       try {
         const r = await api('sesion', { metodo: 'POST', cuerpo });
+        estado.catalogo = null;
         estado.sesion = { token: r.token, expira_en: r.expira_en, usuario: r.usuario, operaciones: r.operaciones };
         await BD.escribir('sesion', estado.sesion);
         await descargarCatalogo();
@@ -1223,7 +1236,11 @@
 
     try {
       estado.sesion = (await BD.leer('sesion')) || null;
-      estado.catalogo = (await BD.leer('catalogo')) || null;
+      const guardado = await BD.leer('catalogo');
+      const usuario = estado.sesion?.usuario;
+      estado.catalogo = usuario && Number.isInteger(usuario.organizacion_id)
+        && guardado?.usuario?.id === usuario.id && guardado.usuario.organizacion_id === usuario.organizacion_id
+        ? guardado : null;
       estado.cola = (await BD.cola()) || [];
     } catch (error) {
       app.innerHTML = '<main class="pantalla"><div class="alerta roja">Este navegador no deja guardar datos en el teléfono '

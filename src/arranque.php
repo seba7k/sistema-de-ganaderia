@@ -24,6 +24,7 @@ if (!defined('CONFIG_FORZADA') && is_file(RAIZ_APP . '/config.local.php')) {
     $configuracion = array_replace_recursive($configuracion, require RAIZ_APP . '/config.local.php');
 }
 
+define('CLAVE_INSTALACION', (string) ($configuracion['clave_instalacion'] ?? ''));
 define('APP_DEMO', !empty($configuracion['demo']));
 define('GESTION_AVANZADA', !empty($configuracion['gestion_avanzada']));
 define('URL_AMIGABLES', !isset($configuracion['url_amigables']) || $configuracion['url_amigables']);

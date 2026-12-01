@@ -196,6 +196,13 @@ function olvidar_intentos(string $email): void
  *
  * @return array{ok: bool, error?: string, organizaciones?: array, usuario?: array}
  */
+function cuenta_demo_en_produccion(string $email, string $hash): bool
+{
+    return !APP_DEMO
+        && in_array($email, ['admin@ganaderia.cl', 'vet@ganaderia.cl', 'operario@ganaderia.cl', 'tractor@ganaderia.cl'], true)
+        && password_verify('demo1234', $hash);
+}
+
 function verificar_credenciales(string $email, string $password, ?int $organizacion_id = null): array
 {
     $email = mb_strtolower(trim($email));
@@ -219,7 +226,7 @@ function verificar_credenciales(string $email, string $password, ?int $organizac
     $hash = $usuario['password_hash'] ?? '$2y$12$descartedescartedescartedescartedescartedescartedescarteXX';
     $correcta = password_verify($password, $hash);
 
-    if ($usuario === null || !$correcta) {
+    if ($usuario === null || !$correcta || (!APP_DEMO && $password === 'demo1234')) {
         anotar_intento_fallido($email);
         registrar_bitacora(null, $usuario['id'] ?? null, 'INGRESO_FALLIDO', null, null, $email);
         return ['ok' => false, 'error' => 'Email o contraseña incorrectos.'];
@@ -339,7 +346,7 @@ function usuario_actual(): ?array
     $clave = $usuario['id'] . ':' . $usuario['organizacion_id'] . ':' . $credencial;
     if (!array_key_exists($clave, $identidades)) {
         $identidades[$clave] = fila(
-            'SELECT m.rol, u.password_hash
+            'SELECT m.rol, u.email, u.password_hash
                FROM membresias m
                JOIN usuarios u ON u.id = m.usuario_id
                JOIN organizaciones o ON o.id = m.organizacion_id
@@ -349,7 +356,7 @@ function usuario_actual(): ?array
         );
     }
     $vigente = $identidades[$clave];
-    if ($vigente === null || !hash_equals(hash('sha256', $vigente['password_hash']), $credencial)) {
+    if ($vigente === null || cuenta_demo_en_produccion($vigente['email'], $vigente['password_hash']) || !hash_equals(hash('sha256', $vigente['password_hash']), $credencial)) {
         cerrar_sesion();
         return null;
     }

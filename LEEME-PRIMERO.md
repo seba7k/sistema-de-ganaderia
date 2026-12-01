@@ -11,7 +11,7 @@ ni Node, ni nada instalado: se sube un zip, se descomprime y funciona.
 
 ## Lo más rápido: verlo funcionando
 
-Si lo subís tal cual viene, arranca con **datos de demostración** (un campo de
+Si activás `demo` en config.php antes de la primera visita, arranca con **datos de demostración** (un campo de
 ejemplo con animales, partos y entregas cargadas) y estas cuentas:
 
 | Cuenta | Contraseña | Qué puede hacer |
@@ -48,7 +48,7 @@ Los pasos con capturas y detalle están en **INSTALAR-CPANEL.md**. Resumido:
 
 ## Antes de usarlo con animales de verdad
 
-1. En `config.php`, poner `'demo' => false`.
+1. En `config.php`, dejar `'demo' => false` y definir `clave_instalacion` con al menos 20 caracteres aleatorios. Usá HTTPS para ingresar esa clave en la primera configuración.
 2. Entrar al sitio: como no hay usuarios, aparece la pantalla **Primera
    configuración** para crear el dueño del campo con su propia contraseña.
 3. Cargar los predios en **Predios** y los corrales en **Corrales**.
