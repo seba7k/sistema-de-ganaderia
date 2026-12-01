@@ -11,6 +11,7 @@ AddType application/manifest+json .webmanifest
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
+    RewriteRule (^|/)\.(git|svn|hg)(/|$) - [F,L,NC]
 
     # Hay hostings que le quitan a PHP la cabecera Authorization: se la devolvemos,
     # porque la app de terreno se identifica con ella.
@@ -28,7 +29,7 @@ AddType application/manifest+json .webmanifest
 </IfModule>
 
 # Respaldo por si el hosting no tiene mod_rewrite: lo sensible sigue bloqueado.
-<FilesMatch "\.(sqlite|sqlite3|sqlite-journal|db|sql|md|log|lock|sh|ini|bak)$|^(seed|config|config\.local|config\.ejemplo)\.php$|^\.ht">
+<FilesMatch "\.(sqlite|sqlite3|sqlite-journal|db|sql|md|log|lock|sh|ini|bak|old|sql\.gz|sqlite-wal|sqlite-shm|zip|tar\.gz)$|^(seed|config|config\.local|config\.ejemplo)\.php$|^\.ht|^\.env($|\.)">
     <IfModule mod_authz_core.c>
         Require all denied
     </IfModule>

@@ -45,7 +45,9 @@ return [
      */
     'gestion_avanzada' => false,
 
-    'demo' => true,
+    'demo' => false,
+    // Generar con un gestor de contraseñas para crear el primer administrador.
+    'clave_instalacion' => '',
 
     /*
      * Formato del DIIO (la caravana oficial del SAG), como expresión regular.

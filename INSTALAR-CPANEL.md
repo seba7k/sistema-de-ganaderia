@@ -82,8 +82,7 @@ y con la identificación oficial:
 
 ## 5. Abrir
 
-Abrir **https://TU-DOMINIO/pt/**. La primera visita crea las tablas y carga los
-datos de demostración; tarda un par de segundos.
+Para una instalación real, dejá `demo` en false y configurá `clave_instalacion` en config.php con una clave aleatoria de al menos 20 caracteres. Abrí el sitio por HTTPS e ingresá esa clave para crear el primer administrador. Luego podés quitar la clave del archivo. Para una demostración con datos ficticios, activá `demo` antes de la primera visita.
 
 Cuentas de prueba, todas con la contraseña `demo1234`:
 
@@ -124,7 +123,7 @@ barra superior muestra cuántos registros faltan por enviar.
 > **Run AutoSSL**. Sin HTTPS el teléfono no la deja instalar ni trabajar offline.
 
 > **Mientras esté en demostración, el sitio queda con cuentas conocidas.**
-> `config.php` trae `'demo' => true`, que siembra los datos de ejemplo y muestra
+> Al activar `'demo' => true` se siembran los datos de ejemplo y muestra
 > las cuentas en la pantalla de ingreso; la barra superior lleva un sello «Demo»
 > para que no se confunda con un sistema en uso. Antes de cargar animales reales,
 > hay que ponerlo en `false` y cambiar las contraseñas.
@@ -172,7 +171,7 @@ cargarle datos reales.
 Para usarlo con datos reales:
 
 1. Vaciar la base (paso 8, puntos 1 y 2).
-2. En `config.php`, poner `'demo' => false`.
+2. En `config.php`, poner `'demo' => false` y configurar la clave de instalación del paso 5.
 3. Abrir el sitio: aparece **Primera configuración**, que crea el campo y la
    cuenta de administrador. Desde **Usuarios** se da acceso al resto del equipo.
 4. Con la gestión avanzada, cargar en **Usuarios → Registro MVA** el RUT, el

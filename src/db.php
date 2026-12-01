@@ -377,7 +377,9 @@ function normalizar_columna_cargada(PDO $pdo, string $tabla, string $columna, ca
 function tomar_candado(PDO $pdo): callable
 {
     if (motor_bd() === 'mysql') {
-        $pdo->query("SELECT GET_LOCK('ganaderia_inicializacion', 60)")->fetchColumn();
+        if ((int) $pdo->query("SELECT GET_LOCK('ganaderia_inicializacion', 60)")->fetchColumn() !== 1) {
+            throw new RuntimeException('No se obtuvo el bloqueo de inicialización.');
+        }
         return static function () use ($pdo): void {
             $pdo->query("SELECT RELEASE_LOCK('ganaderia_inicializacion')")->fetchColumn();
         };
@@ -385,10 +387,12 @@ function tomar_candado(PDO $pdo): callable
 
     $archivo = fopen(CONFIG_BD['archivo'] . '.lock', 'c');
     if ($archivo === false) {
-        return static function (): void {
-        };
+        throw new RuntimeException('No se pudo abrir el bloqueo de inicialización.');
     }
-    flock($archivo, LOCK_EX);
+    if (!flock($archivo, LOCK_EX)) {
+        fclose($archivo);
+        throw new RuntimeException('No se obtuvo el bloqueo de inicialización.');
+    }
     return static function () use ($archivo): void {
         flock($archivo, LOCK_UN);
         fclose($archivo);

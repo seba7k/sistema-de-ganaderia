@@ -50,7 +50,7 @@ function responder(int $codigo, array $cuerpo): never
 
 function cuerpo_json(): array
 {
-    $crudo = (string) file_get_contents('php://input');
+    $crudo = (string) file_get_contents('php://input', false, null, 0, 2_000_001);
     if ($crudo === '') {
         return [];
     }
@@ -100,7 +100,7 @@ function identidad_api(): array
 
     $quien = fila(
         'SELECT t.id AS token_id, t.expira_en, t.usuario_id, t.organizacion_id, m.rol,
-                u.nombre, u.apellido, o.nombre AS organizacion
+                u.nombre, u.apellido, u.email, u.password_hash, o.nombre AS organizacion
            FROM tokens_api t
            JOIN usuarios u ON u.id = t.usuario_id
            JOIN membresias m ON m.usuario_id = t.usuario_id AND m.organizacion_id = t.organizacion_id
@@ -108,9 +108,10 @@ function identidad_api(): array
           WHERE t.token_hash = ? AND t.revocado = 0 AND u.activo = 1 AND m.activa = 1 AND o.activa = 1',
         [hash('sha256', $token)],
     );
-    if ($quien === null || $quien['expira_en'] < ahora()) {
+    if ($quien === null || $quien['expira_en'] < ahora() || cuenta_demo_en_produccion($quien['email'], $quien['password_hash'])) {
         responder(401, ['error' => 'La sesión de la app venció. Volvé a ingresar: lo pendiente sigue guardado en el teléfono.']);
     }
+    unset($quien['email'], $quien['password_hash']);
     if (!rol_puede($quien['rol'], 'usar_app')) {
         responder(403, ['error' => 'Tu rol no tiene acceso a la app de terreno.']);
     }
