@@ -27,7 +27,7 @@ require_once __DIR__ . '/operaciones.php';
  */
 
 /** Versión de la política: al cambiar el texto, subirla para que todos la vuelvan a leer. */
-const VERSION_POLITICA = '2026-12';
+const VERSION_POLITICA = '2026-12-02';
 
 const TIPOS_SOLICITUD = [
     'ACCESO'        => 'Acceso: saber qué datos míos tienen',
@@ -117,13 +117,18 @@ function politica_privacidad(?int $org): array
         ['titulo' => '6. Tus derechos', 'parrafos' => [
             'Podés pedir acceso a tus datos, rectificarlos, suprimirlos, oponerte a un tratamiento, recibirlos en un archivo (portabilidad) y pedir su bloqueo mientras se revisa un reclamo.',
             'Dentro del sistema, en «Mis datos», podés descargar tus datos y hacer cualquier solicitud. El responsable debe responder dentro de ' . (int) $c['dias_respuesta'] . ' días corridos.',
-            'Si no recibís respuesta o no estás de acuerdo, podés reclamar ante la Agencia de Protección de Datos Personales.',
+            'Si no recibís respuesta o no estás de acuerdo, podés recurrir por las vías previstas en la Ley 19.628. El régimen de reclamos ante la Agencia de Protección de Datos Personales se aplica conforme a la vigencia establecida por las leyes 21.719 y 21.855.',
         ]],
         ['titulo' => '7. Cómo se protegen', 'parrafos' => [
-            'Contraseñas cifradas, conexión cifrada (HTTPS), permisos según el rol, cierre de sesión por inactividad, bloqueo ante intentos repetidos de ingreso, bitácora de cambios y avisos automáticos de errores del servidor.',
-            'Si ocurre una vulneración de seguridad que ponga en riesgo tus datos, el responsable la informará a la Agencia de Protección de Datos Personales sin dilaciones indebidas y, cuando corresponda, a las personas afectadas.',
+            'Las contraseñas se guardan mediante un hash. En producción, la conexión debe usar HTTPS. Se aplican permisos según el rol, cierre de sesión por inactividad, controles ante intentos repetidos de ingreso y bitácora de cambios.',
+            'Ante un incidente que afecte datos personales, el responsable evalúa el riesgo y las comunicaciones exigidas por la normativa aplicable.',
         ]],
-        ['titulo' => '8. Cambios a esta política', 'parrafos' => [
+        ['titulo' => '8. Cookies y almacenamiento en el dispositivo', 'parrafos' => [
+            'La web usa la cookie GANADERIA_SESION para identificar la sesión. Es una cookie de sesión, inaccesible desde JavaScript, con SameSite=Lax y el atributo Secure cuando se accede mediante HTTPS. El sistema la elimina al cerrar sesión.',
+            'La aplicación web de terreno usa almacenamiento del navegador para guardar el catálogo y las operaciones pendientes, además de una caché con archivos de la aplicación para abrirla sin señal. Si borras el almacenamiento del sitio, puedes perder operaciones pendientes de sincronizar.',
+            'La aplicación utiliza estos mecanismos para iniciar sesión y trabajar en terreno. El código de la aplicación no incorpora cookies publicitarias ni herramientas de seguimiento de terceros.',
+        ]],
+        ['titulo' => '9. Cambios a esta política', 'parrafos' => [
             'Versión ' . VERSION_POLITICA . '. Si cambia, el sistema te la vuelve a mostrar al ingresar.',
         ]],
     ];

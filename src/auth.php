@@ -93,23 +93,24 @@ function iniciar_sesion_php(): void
     ]);
     // Que el servidor no borre la sesión antes del plazo de inactividad.
     ini_set('session.gc_maxlifetime', (string) max(1440, MINUTOS_INACTIVIDAD * 60 + 300));
-    session_start(['use_strict_mode' => true]);
+    session_start(['use_strict_mode' => true, 'use_only_cookies' => true, 'use_trans_sid' => false]);
 }
 
 /**
  * Verifica credenciales y deja la sesión abierta.
  *
- * @return array{ok: bool, error?: string, organizaciones?: array}
+ * @return array{ok: bool, error?: string}
  */
-function intentar_login(string $email, string $password, ?int $organizacion_id = null): array
+function intentar_login(string $email, string $password): array
 {
-    $resultado = verificar_credenciales($email, $password, $organizacion_id);
+    $resultado = verificar_credenciales($email, $password, elegir_por_defecto: true);
     if (!$resultado['ok']) {
         return $resultado;
     }
 
     iniciar_sesion_php();
     session_regenerate_id(true); // evita la fijación de sesión
+    unset($_SESSION['predio'], $_SESSION['csrf']);
     $_SESSION['usuario'] = $resultado['usuario'];
     $_SESSION['credencial'] = $resultado['credencial'];
     $_SESSION['ultima_actividad'] = time();
@@ -196,7 +197,12 @@ function olvidar_intentos(string $email): void
  *
  * @return array{ok: bool, error?: string, organizaciones?: array, usuario?: array}
  */
-function verificar_credenciales(string $email, string $password, ?int $organizacion_id = null): array
+function verificar_credenciales(
+    string $email,
+    string $password,
+    ?int $organizacion_id = null,
+    bool $elegir_por_defecto = false,
+): array
 {
     $email = mb_strtolower(trim($email));
 
@@ -229,14 +235,7 @@ function verificar_credenciales(string $email, string $password, ?int $organizac
         return ['ok' => false, 'error' => 'La cuenta está desactivada.'];
     }
 
-    $membresias = filas(
-        'SELECT m.organizacion_id, m.rol, o.nombre
-           FROM membresias m
-           JOIN organizaciones o ON o.id = m.organizacion_id
-          WHERE m.usuario_id = ? AND m.activa = 1 AND o.activa = 1
-          ORDER BY o.nombre',
-        [$usuario['id']],
-    );
+    $membresias = organizaciones_activas((int) $usuario['id']);
 
     if ($membresias === []) {
         return ['ok' => false, 'error' => 'El usuario no tiene acceso a ninguna organización activa.'];
@@ -252,8 +251,7 @@ function verificar_credenciales(string $email, string $password, ?int $organizac
         if ($elegida === null) {
             return ['ok' => false, 'error' => 'No tiene acceso a esa organización.'];
         }
-    } elseif (count($membresias) > 1) {
-        // Falta saber con cuál organización va a trabajar.
+    } elseif (!$elegir_por_defecto && count($membresias) > 1) {
         return ['ok' => false, 'organizaciones' => $membresias];
     } else {
         $elegida = $membresias[0];
@@ -375,6 +373,35 @@ function organizacion_actual(): int
         throw new RuntimeException('No hay sesión iniciada.');
     }
     return $usuario['organizacion_id'];
+}
+
+function organizaciones_activas(int $usuario_id): array
+{
+    return filas(
+        'SELECT m.organizacion_id, m.rol, o.nombre
+           FROM membresias m
+           JOIN organizaciones o ON o.id = m.organizacion_id
+          WHERE m.usuario_id = ? AND m.activa = 1 AND o.activa = 1
+          ORDER BY o.nombre, o.id',
+        [$usuario_id],
+    );
+}
+
+function cambiar_organizacion(int $id): void
+{
+    $usuario = usuario_actual();
+    if ($usuario === null || $id === $usuario['organizacion_id']) {
+        return;
+    }
+    foreach (organizaciones_activas($usuario['id']) as $organizacion) {
+        if ((int) $organizacion['organizacion_id'] === $id) {
+            $_SESSION['usuario']['organizacion_id'] = $id;
+            $_SESSION['usuario']['organizacion'] = $organizacion['nombre'];
+            $_SESSION['usuario']['rol'] = $organizacion['rol'];
+            unset($_SESSION['predio'], $_SESSION['csrf']);
+            return;
+        }
+    }
 }
 
 /* ============================================================

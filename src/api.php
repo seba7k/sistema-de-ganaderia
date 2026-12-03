@@ -50,7 +50,9 @@ function responder(int $codigo, array $cuerpo): never
 
 function cuerpo_json(): array
 {
-    $crudo = (string) file_get_contents('php://input');
+    $entrada = fopen('php://input', 'rb');
+    $crudo = (string) stream_get_contents($entrada, 2_000_001);
+    fclose($entrada);
     if ($crudo === '') {
         return [];
     }

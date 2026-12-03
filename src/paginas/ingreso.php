@@ -6,7 +6,6 @@ require_once __DIR__ . '/../formato.php';
 require_once __DIR__ . '/../vistas/layout.php';
 
 $error = null;
-$organizaciones = [];
 $email = '';
 
 /* Primera instalación sin datos de demostración: la base no tiene ningún
@@ -78,27 +77,18 @@ if ($instalacion && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
 if (!$instalacion && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = (string) ($_POST['email'] ?? '');
-    $organizacion = isset($_POST['organizacion_id']) && $_POST['organizacion_id'] !== ''
-        ? (int) $_POST['organizacion_id']
-        : null;
 
     // Sin un token válido no se procesa: evita que otro sitio envíe este
     // formulario en nombre de quien tenga la página abierta.
     $resultado = verificar_csrf(isset($_POST['csrf']) ? (string) $_POST['csrf'] : null)
-        ? intentar_login($email, (string) ($_POST['password'] ?? ''), $organizacion)
+        ? intentar_login($email, (string) ($_POST['password'] ?? ''))
         : ['ok' => false, 'error' => 'La página estuvo abierta demasiado tiempo. Volvé a intentar.'];
 
     if ($resultado['ok'] ?? false) {
         header('Location: ' . url('/'));
         exit;
     }
-    if (isset($resultado['organizaciones'])) {
-        // Pertenece a varias: falta saber con cuál va a trabajar.
-        $organizaciones = $resultado['organizaciones'];
-        $error = 'Trabajás en más de una organización. Elegí una para continuar.';
-    } else {
-        $error = $resultado['error'];
-    }
+    $error = $resultado['error'];
 }
 
 /* Aviso de cierre por inactividad: llega marcado en la sesión (lo detectó el
@@ -107,12 +97,6 @@ if ($error === null && (sesion_cerrada_por_inactividad() || isset($_GET['inactiv
     $error = 'Tu sesión se cerró después de ' . MINUTOS_INACTIVIDAD . ' minutos sin actividad. Volvé a ingresar.';
 }
 
-$cuentas = [
-    ['admin@ganaderia.cl', 'Administrador (dos campos)'],
-    ['vet@ganaderia.cl', 'Médico veterinario'],
-    ['operario@ganaderia.cl', 'Operario de manga'],
-    ['tractor@ganaderia.cl', 'Operario (alimentación)'],
-];
 ?><!DOCTYPE html>
 <html lang="es">
 <head>
@@ -217,39 +201,12 @@ $cuentas = [
       <input type="password" id="password" name="password" autocomplete="current-password" required>
     </div>
 
-    <?php if ($organizaciones !== []): ?>
-      <div class="campo">
-        <label for="organizacion_id">Organización</label>
-        <select id="organizacion_id" name="organizacion_id" required>
-          <?php foreach ($organizaciones as $organizacion): ?>
-            <option value="<?= (int) $organizacion['organizacion_id'] ?>">
-              <?= h($organizacion['nombre']) ?> — <?= h(nombre_rol($organizacion['rol'])) ?>
-            </option>
-          <?php endforeach; ?>
-        </select>
-      </div>
-    <?php endif; ?>
-
     <button class="boton" type="submit">Entrar</button>
-
-    <?php if (APP_DEMO): ?>
-    <div class="cuentas-demo">
-      <div class="titulo-demo">Cuentas de prueba, todas con la contraseña <code>demo1234</code>. Tocá una para completar el formulario.</div>
-      <div class="lista">
-      <?php foreach ($cuentas as [$correo, $descripcion]): ?>
-        <button type="button" class="fila" data-cuenta="<?= h($correo) ?>">
-          <code><?= h($correo) ?></code>
-          <span><?= h($descripcion) ?></span>
-        </button>
-      <?php endforeach; ?>
-      </div>
-    </div>
-
-    <?php endif; ?>
 
     <div class="credito-ingreso">
       Gestión ganadera <?= VERSION_APP ?>. Proyecto de título, <?= date('Y') ?>.
       · <a href="<?= h(url('/privacidad')) ?>">Política de privacidad</a>
+      · <a href="<?= h(url('/terminos')) ?>">Términos de uso</a>
     </div>
   </form>
   <?php endif; ?>

@@ -370,27 +370,9 @@
   }
 
   /* --------------------------------------------------------
-     Ingreso de demostración: tocar una cuenta completa el formulario
-     -------------------------------------------------------- */
-  function cuentasDemo() {
-    document.querySelectorAll('[data-cuenta]').forEach((boton) => {
-      boton.addEventListener('click', () => {
-        const correo = document.getElementById('email');
-        const clave = document.getElementById('password');
-        if (!correo || !clave) return;
-        correo.value = boton.getAttribute('data-cuenta');
-        clave.value = 'demo1234';
-        const entrar = clave.form && clave.form.querySelector('button[type=submit]');
-        if (entrar) entrar.focus();
-      });
-    });
-  }
-
-  /* --------------------------------------------------------
      Arranque
      -------------------------------------------------------- */
   function iniciar() {
-    cuentasDemo();
     anularConMotivo();
     menuEscritorio();
     cajonMovil();

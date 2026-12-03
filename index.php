@@ -168,7 +168,7 @@ if (isset($_SERVER['CONTENT_LENGTH']) && (int) $_SERVER['CONTENT_LENGTH'] > 4000
 /* Rutas abiertas: el resto exige sesión. Se declara así, y no al revés, porque
    olvidarse de proteger una página es un error silencioso. */
 // La política de privacidad es pública: se lee antes de ingresar (Ley 21.719).
-$rutas_abiertas = array('/ingresar', '/salir', '/privacidad');
+$rutas_abiertas = array('/ingresar', '/salir', '/privacidad', '/terminos');
 
 if (!hay_sesion() && !in_array($ruta, $rutas_abiertas, true)) {
     header('Location: ' . url('/ingresar'));
@@ -186,7 +186,7 @@ try {
 
 /* Quien todavía no recibió la versión vigente de la política la ve antes de
    seguir. Se deja pasar a lo imprescindible: la política, sus datos y salir. */
-if (hay_sesion() && !in_array($ruta, array('/privacidad', '/mis-datos', '/salir', '/mantener-sesion', '/predio'), true)
+if (hay_sesion() && !in_array($ruta, array('/privacidad', '/terminos', '/mis-datos', '/salir', '/mantener-sesion', '/predio'), true)
     && privacidad_pendiente((int) usuario_actual()['id'])) {
     header('Location: ' . url('/privacidad'));
     exit;
@@ -194,6 +194,7 @@ if (hay_sesion() && !in_array($ruta, array('/privacidad', '/mis-datos', '/salir'
 
 $paginas = array(
     '/privacidad'   => 'privacidad',
+    '/terminos'     => 'privacidad',
     '/mis-datos'    => 'mis-datos',
     '/solicitudes-datos' => 'solicitudes-datos',
     '/'             => 'panel',
@@ -228,6 +229,14 @@ if ($ruta === '/ingresar') {
 } elseif ($ruta === '/salir') {
     cerrar_sesion();
     header('Location: ' . (isset($_GET['inactividad']) ? url_con('/ingresar', array('inactividad' => '1')) : url('/ingresar')));
+} elseif ($ruta === '/organizacion') {
+    if ($_SERVER['REQUEST_METHOD'] === 'POST'
+        && verificar_csrf(isset($_POST['csrf']) && is_string($_POST['csrf']) ? $_POST['csrf'] : null)
+        && isset($_POST['organizacion_id']) && is_string($_POST['organizacion_id'])
+        && preg_match('/^\d+$/D', $_POST['organizacion_id'])) {
+        cambiar_organizacion((int) $_POST['organizacion_id']);
+    }
+    header('Location: ' . url('/'));
 } elseif ($ruta === '/predio') {
     /* Cambio de predio activo. Va por POST y con token: por GET, un enlace o una
        imagen en otro sitio podía hacerle cambiar de campo a alguien con la sesión

@@ -18,6 +18,7 @@ AddType application/manifest+json .webmanifest
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 
     # Código y datos internos: nunca se sirven por la web.
+    RewriteRule (^|/)\.(?!well-known(/|$)) - [F,L]
     RewriteRule ^(src|datos|pruebas|docs|app_flutter)(/.*)?$ - [F,L]
     RewriteRule ^(seed\.php|config(\.local|\.ejemplo)?\.php|esquema\.[a-z]+\.sql|[^/]+\.md)$ - [F,L]
 
@@ -28,7 +29,7 @@ AddType application/manifest+json .webmanifest
 </IfModule>
 
 # Respaldo por si el hosting no tiene mod_rewrite: lo sensible sigue bloqueado.
-<FilesMatch "\.(sqlite|sqlite3|sqlite-journal|db|sql|md|log|lock|sh|ini|bak)$|^(seed|config|config\.local|config\.ejemplo)\.php$|^\.ht">
+<FilesMatch "(?i)\.(sqlite|sqlite3|sqlite-journal|sqlite-wal|sqlite-shm|db|sql|md|log|lock|sh|bat|ini|bak|docx|zip|gz)$|^(seed|config|config\.local|config\.ejemplo)\.php$|^\.ht">
     <IfModule mod_authz_core.c>
         Require all denied
     </IfModule>

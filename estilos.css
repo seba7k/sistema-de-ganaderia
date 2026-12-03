@@ -449,6 +449,8 @@ h1, h2, h3,
 .menu-usuario .cabecera span { display: block; font-size: 13px; color: var(--tinta-2); }
 .menu-usuario a { display: block; padding: 9px 10px; border-radius: var(--r); color: var(--riesgo); font-size: 14px; font-weight: 650; }
 .menu-usuario a:hover { background: var(--riesgo-fondo); text-decoration: none; }
+.cambio-organizacion { display: grid; gap: 6px; padding: 8px 10px; }
+.cambio-organizacion select { width: 100%; }
 
 /* Recordatorio permanente de que los datos son de demostración */
 .sello-demo {
@@ -1245,43 +1247,6 @@ input[type=checkbox], input[type=radio] { accent-color: var(--verde-600); }
 }
 .tarjeta-ingreso .lema { margin: 8px 0 var(--e4); font-size: 15px; color: var(--tinta-2); }
 .tarjeta-ingreso .boton { width: 100%; min-height: 48px; font-size: 15.5px; margin-top: 6px; }
-
-.cuentas-demo {
-  margin-top: var(--e4);
-  padding-top: var(--e3);
-  border-top: 1px solid var(--linea);
-  font-size: 13px;
-  color: var(--tinta-2);
-}
-.cuentas-demo .titulo-demo { margin-bottom: 10px; }
-.cuentas-demo .titulo-demo code {
-  padding: 1px 6px;
-  border-radius: 5px;
-  background: var(--lienzo);
-  color: var(--tinta);
-  font-family: inherit;
-  font-weight: 650;
-}
-.cuentas-demo .lista { display: grid; gap: 6px; }
-.cuentas-demo .fila {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  padding: 9px 12px;
-  border: 1px solid var(--linea);
-  border-radius: var(--r);
-  background: var(--papel);
-  color: var(--tinta-2);
-  font: inherit;
-  font-size: 13px;
-  text-align: left;
-  cursor: pointer;
-  transition: border-color .14s ease, background .14s ease;
-}
-.cuentas-demo .fila:hover { border-color: var(--verde-400); background: #f6faf7; }
-.cuentas-demo .fila code { color: var(--tinta); font-family: inherit; font-size: 13px; font-weight: 650; }
 
 .credito-ingreso {
   margin-top: var(--e4);

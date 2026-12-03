@@ -47,6 +47,8 @@ define('CONFIG_BD', array_merge(
         'nombre'  => '',
         'usuario' => '',
         'clave'   => '',
+        'sslmode' => 'verify-full',
+        'sslrootcert' => '',
         'archivo' => RAIZ_APP . '/datos/ganaderia.sqlite',
     ),
     isset($configuracion['base_datos']) && is_array($configuracion['base_datos']) ? $configuracion['base_datos'] : array()
@@ -152,7 +154,14 @@ function requisitos_pendientes()
         if (is_dir($carpeta) ? !is_writable($carpeta) : !is_writable(dirname($carpeta))) {
             $pendientes[] = 'PHP no puede escribir en la carpeta de la base. En el Administrador de archivos: clic derecho → Change Permissions → 755.';
         }
-    } else {
+    } elseif ($bd['motor'] === 'pgsql') {
+        if (!extension_loaded('pdo_pgsql')) {
+            $pendientes[] = 'Falta la extensión pdo_pgsql de PHP.';
+        }
+        if ($bd['host'] === '' || $bd['nombre'] === '' || $bd['usuario'] === '') {
+            $pendientes[] = 'Faltan el servidor, el nombre o el usuario de PostgreSQL en config.php.';
+        }
+    } elseif ($bd['motor'] === 'mysql') {
         if (!extension_loaded('pdo_mysql')) {
             $pendientes[] = 'Falta la extensión pdo_mysql. En cPanel: «Select PHP Version» → Extensions → marcar pdo_mysql.';
         }
@@ -160,6 +169,8 @@ function requisitos_pendientes()
             $pendientes[] = 'Faltan los datos de la base MySQL. En cPanel, «Bases de datos MySQL»: creá una base y un usuario, '
                 . 'agregá el usuario a la base con todos los privilegios, y completá nombre, usuario y clave en config.php.';
         }
+    } else {
+        $pendientes[] = 'Motor de base de datos desconocido. Usá mysql, sqlite o pgsql.';
     }
 
     return $pendientes;

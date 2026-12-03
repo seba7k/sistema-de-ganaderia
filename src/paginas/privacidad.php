@@ -13,8 +13,11 @@ require_once __DIR__ . '/../vistas/layout.php';
  */
 
 $usuario = usuario_actual();
+$es_terminos = ruta_actual() === '/terminos';
+$titulo = $es_terminos ? 'Términos de uso' : 'Política de privacidad';
+$ruta_documento = $es_terminos ? '/terminos' : '/privacidad';
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && $usuario !== null) {
+if (!$es_terminos && $_SERVER['REQUEST_METHOD'] === 'POST' && $usuario !== null) {
     if (verificar_csrf(isset($_POST['csrf']) && is_string($_POST['csrf']) ? $_POST['csrf'] : null)) {
         aceptar_privacidad((int) $usuario['id']);
         registrar_bitacora(organizacion_actual(), (int) $usuario['id'], 'RECIBE_POLITICA', 'aceptaciones_privacidad', null, 'Versión ' . VERSION_POLITICA);
@@ -23,8 +26,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $usuario !== null) {
     redirigir(url('/'));
 }
 
-$secciones = politica_privacidad($usuario !== null ? organizacion_actual() : null);
-$pendiente = $usuario !== null && privacidad_pendiente((int) $usuario['id']);
+$secciones = $es_terminos ? [
+    ['titulo' => 'Uso de la cuenta', 'parrafos' => [
+        'Usa la cuenta asignada por tu organización y respeta los permisos de tu función. Mantén tus credenciales bajo resguardo y avisa a tu administrador si pierdes el dispositivo o detectas actividad desconocida.',
+    ]],
+    ['titulo' => 'Registros y decisiones del predio', 'parrafos' => [
+        'Registra información exacta y revisa que los datos pendientes del teléfono se hayan sincronizado. El profesional responsable debe verificar los tratamientos y el encargado debe validar los documentos antes de presentarlos al SAG.',
+    ]],
+    ['titulo' => 'Información personal', 'parrafos' => [
+        'Usa los registros y exportaciones para las funciones autorizadas por tu organización. Evita incluir información personal innecesaria en notas y archivos. Usa el canal indicado en la política de privacidad para consultar o ejercer tus derechos.',
+    ]],
+] : politica_privacidad($usuario !== null ? organizacion_actual() : null);
+$pendiente = !$es_terminos && $usuario !== null && privacidad_pendiente((int) $usuario['id']);
 
 $cuerpo = static function () use ($secciones, $pendiente): void {
     foreach ($secciones as $seccion) {
@@ -43,14 +56,15 @@ $cuerpo = static function () use ($secciones, $pendiente): void {
 };
 
 if ($usuario !== null) {
-    abrir_pagina('Política de privacidad', 'Cómo se tratan los datos personales en este sistema (Ley 21.719)', '/privacidad', ['Privacidad']);
+    abrir_pagina($titulo, 'Información para usuarios de Gestión Ganadera', $ruta_documento, [$titulo]);
     if ($pendiente) {
         echo '<div class="mensaje info"><span class="marca-aviso">i</span><div>Antes de seguir, leé cómo se tratan tus datos. Es una sola vez por cada versión de la política.</div></div>';
     }
     echo '<div class="bloque">';
     $cuerpo();
     echo '</div>';
-    cerrar_pagina('/privacidad');
+    echo '<p><a href="' . h(url($es_terminos ? '/privacidad' : '/terminos')) . '">' . ($es_terminos ? 'Política de privacidad' : 'Términos de uso') . '</a></p>';
+    cerrar_pagina($ruta_documento);
     exit;
 }
 
@@ -60,16 +74,16 @@ if ($usuario !== null) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Política de privacidad · Gestión ganadera</title>
+<title><?= h($titulo) ?> · Gestión ganadera</title>
 <?= enlaces_tipografia() ?>
 <link rel="stylesheet" href="<?= h(recurso('estilos.css')) ?>">
 </head>
 <body>
 <main style="max-width: 760px; margin: 0 auto; padding: 32px 20px">
   <p><a href="<?= h(url('/ingresar')) ?>">← Volver al ingreso</a></p>
-  <h1 style="margin-bottom: 4px">Política de privacidad</h1>
-  <p class="secundario" style="margin-bottom: 24px">Gestión ganadera · Ley 21.719 de protección de datos personales</p>
+  <h1 style="margin-bottom: 4px"><?= h($titulo) ?></h1>
   <?php $cuerpo(); ?>
+  <p><a href="<?= h(url($es_terminos ? '/privacidad' : '/terminos')) ?>"><?= $es_terminos ? 'Política de privacidad' : 'Términos de uso' ?></a></p>
 </main>
 </body>
 </html>

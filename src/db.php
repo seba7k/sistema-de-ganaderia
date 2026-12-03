@@ -21,7 +21,7 @@ require_once __DIR__ . '/dominio/sag.php';
 
 function motor_bd(): string
 {
-    return CONFIG_BD['motor'] === 'sqlite' ? 'sqlite' : 'mysql';
+    return CONFIG_BD['motor'];
 }
 
 function db(): PDO
@@ -62,6 +62,20 @@ function conectar_bd(): PDO
         $pdo = new PDO('sqlite:' . $bd['archivo'], null, null, $opciones + [PDO::ATTR_TIMEOUT => 5]);
         $pdo->exec('PRAGMA foreign_keys = ON');
         return $pdo;
+    }
+
+    if (motor_bd() === 'pgsql') {
+        $dsn = sprintf(
+            'pgsql:host=%s;port=%d;dbname=%s;sslmode=%s',
+            $bd['host'],
+            (int) $bd['puerto'],
+            $bd['nombre'],
+            $bd['sslmode'],
+        );
+        if ($bd['sslrootcert'] !== '') {
+            $dsn .= ';sslrootcert=' . $bd['sslrootcert'];
+        }
+        return new PDO($dsn, $bd['usuario'], $bd['clave'], $opciones + [PDO::ATTR_EMULATE_PREPARES => false]);
     }
 
     $dsn = sprintf(
@@ -376,6 +390,13 @@ function normalizar_columna_cargada(PDO $pdo, string $tabla, string $columna, ca
  */
 function tomar_candado(PDO $pdo): callable
 {
+    if (motor_bd() === 'pgsql') {
+        $pdo->query('SELECT pg_advisory_lock(473900127)');
+        return static function () use ($pdo): void {
+            $pdo->query('SELECT pg_advisory_unlock(473900127)');
+        };
+    }
+
     if (motor_bd() === 'mysql') {
         $pdo->query("SELECT GET_LOCK('ganaderia_inicializacion', 60)")->fetchColumn();
         return static function () use ($pdo): void {
@@ -423,6 +444,10 @@ function vaciar_base(): void
             }
         }
         return;
+    }
+
+    if (motor_bd() === 'pgsql') {
+        throw new RuntimeException('El reinicio de PostgreSQL requiere una base de demostración nueva.');
     }
 
     $pdo = conectar_bd();

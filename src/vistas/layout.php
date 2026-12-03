@@ -360,6 +360,21 @@ function abrir_pagina(
           <span><?= h($usuario['email']) ?></span>
           <span><?= h($usuario['organizacion']) ?>, <?= h(mb_strtolower(nombre_rol($usuario['rol']))) ?></span>
         </div>
+        <?php $organizaciones_cuenta = organizaciones_activas($usuario['id']); ?>
+        <?php if (count($organizaciones_cuenta) > 1): ?>
+          <form method="post" action="<?= h(url('/organizacion')) ?>" class="cambio-organizacion">
+            <input type="hidden" name="csrf" value="<?= h(token_csrf()) ?>">
+            <label for="cuenta-organizacion">Cambiar de organización</label>
+            <select id="cuenta-organizacion" name="organizacion_id">
+              <?php foreach ($organizaciones_cuenta as $organizacion): ?>
+                <option value="<?= (int) $organizacion['organizacion_id'] ?>" <?= (int) $organizacion['organizacion_id'] === $usuario['organizacion_id'] ? 'selected' : '' ?>>
+                  <?= h($organizacion['nombre']) ?>
+                </option>
+              <?php endforeach; ?>
+            </select>
+            <button type="submit" class="boton">Cambiar</button>
+          </form>
+        <?php endif; ?>
         <a href="<?= h(url('/salir')) ?>">Cerrar sesión</a>
       </div>
     </div>
