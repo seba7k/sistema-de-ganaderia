@@ -232,7 +232,7 @@ $fallo = valor_previo('accion');
 
 /* --- Formulario: entrega --- */
 if (puede('registrar_entrega')) {
-    $corrales_opciones = ['' => 'Elegí un corral'];
+    $corrales_opciones = ['' => 'Selecciona un corral'];
     foreach (filas(
         "SELECT c.id, c.nombre,
                 (SELECT COUNT(*) FROM animales a WHERE a.corral_actual_id = c.id AND a.estado = 'ACTIVO') AS cabezas
@@ -242,7 +242,7 @@ if (puede('registrar_entrega')) {
         $corrales_opciones[(int) $corral['id']] = $corral['nombre'] . ' (' . numero((int) $corral['cabezas']) . ' cabezas)';
     }
 
-    $raciones_opciones = ['' => 'Elegí la ración'];
+    $raciones_opciones = ['' => 'Selecciona la ración'];
     foreach ($raciones as $racion_opcion) {
         $raciones_opciones[(int) $racion_opcion['id']] = $racion_opcion['nombre']
             . ' — ' . pesos((float) $racion_opcion['costo_por_kg']) . '/kg'
@@ -261,7 +261,7 @@ if (puede('registrar_entrega')) {
         ]),
         campo('identificacion', 'O un animal puntual', $errores, 'text', '', [
             'placeholder' => 'DIIO o número interno',
-            'ayuda' => 'Cría: si lo completás, la entrega es individual',
+            'ayuda' => 'Si identificas un animal, la entrega se registra de forma individual',
         ]),
         campo('racion_id', 'Ración', $errores, 'select', '', ['items' => $raciones_opciones, 'obligatorio' => true]),
         campo('fecha', 'Fecha', $errores, 'date', hoy(), ['obligatorio' => true, 'max' => hoy()]),
@@ -411,7 +411,7 @@ foreach (filas('SELECT c.id, c.nombre FROM corrales c WHERE c.organizacion_id = 
           <td class="num"><?= numero($c['gdp_media'], 2) ?> kg/d
             <div class="secundario"><?= $c['con_gdp_medida'] === $c['cabezas'] ? 'medida' : ($c['con_gdp_medida'] === 0 ? 'esperada' : numero($c['con_gdp_medida']) . ' medidas') ?></div></td>
           <td class="num"><?= kg($c['kg_ms_dia']) ?></td>
-          <td><?= $c['racion'] !== null ? h($c['racion']['nombre']) : '<span class="secundario">Sin entregas en el mes: elegí la ración al entregar</span>' ?></td>
+          <td><?= $c['racion'] !== null ? h($c['racion']['nombre']) : '<span class="secundario">Sin entregas en el mes: selecciona la ración al entregar</span>' ?></td>
           <td class="num principal"><?= $c['kg_tal_cual_dia'] !== null ? kg($c['kg_tal_cual_dia']) : '—' ?></td>
           <td class="num"><?= $c['kg_por_entrega'] !== null ? kg($c['kg_por_entrega']) : '—' ?>
             <div class="secundario"><?= numero($c['entregas_por_dia']) ?> al día</div></td>

@@ -2,14 +2,14 @@
    Service worker de la app de terreno
 
    Guarda los archivos de la app en el teléfono para que abra sin
-   señal. Los datos del campo NO pasan por acá: viven en IndexedDB,
+   señal. Los datos del campo NO pasan por aquí: viven en IndexedDB,
    y la API nunca se cachea (va siempre directo a la red).
 
    Al publicar una versión nueva de la app, cambiar VERSION: así
    los teléfonos descartan la copia vieja.
    ============================================================ */
 
-const VERSION = 'terreno-2.7.0';
+const VERSION = 'terreno-2.7.3';
 const ARCHIVOS = ['./', 'index.html', 'app.css', 'app.js', 'lector.js', 'manifest.webmanifest', 'icono-192.png', 'icono-512.png'];
 
 self.addEventListener('install', (evento) => {

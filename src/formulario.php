@@ -8,7 +8,7 @@ require_once __DIR__ . '/operaciones.php';
 /**
  * Infraestructura común de los formularios de carga.
  *
- * Tres cosas que tienen que valer para todos, y por eso viven acá y no en cada
+ * Tres cosas que tienen que valer para todos, y por eso viven aquí y no en cada
  * pantalla:
  *
  * 1. Todo POST exige token anti-CSRF. Sin esto, otro sitio podría hacer que
@@ -92,10 +92,10 @@ function olvidar_formulario(): void
 function exigir_post_valido(string $permiso, string $volver_a): void
 {
     if (!verificar_csrf(isset($_POST['csrf']) ? (string) $_POST['csrf'] : null)) {
-        flash('error', 'La página estuvo abierta demasiado tiempo. Volvé a intentarlo.');
+        flash('error', 'La página estuvo abierta demasiado tiempo. Vuelve a intentarlo.');
         redirigir($volver_a);
     }
-    // Se verifica acá aunque el formulario ni se dibuje para quien no tiene el
+    // Se verifica aquí aunque el formulario ni se dibuje para quien no tiene el
     // permiso: esconder un botón no impide enviar la petición igual.
     if (!puede($permiso)) {
         flash('error', 'Tu rol no permite registrar esto.');
@@ -118,7 +118,7 @@ function volver_con_errores(ErrorOperacion $error, string $destino): never
     recordar_formulario($error->errores, $valores);
     flash(
         'error',
-        ($error->requiere_confirmacion ? 'Confirmá el dato antes de guardarlo: ' : 'Revisá los campos marcados: ')
+        ($error->requiere_confirmacion ? 'Confirma el dato antes de guardarlo: ' : 'Revisa los campos marcados: ')
         . implode(' ', $error->errores),
     );
     redirigir($destino);
@@ -143,7 +143,7 @@ function boton_anular(string $destino, string $tipo, int $id, string $texto = 'A
         . '</form>';
 }
 
-/** Redirige y termina. Todo guardado exitoso pasa por acá. */
+/** Redirige y termina. Todo guardado exitoso pasa por aquí. */
 function redirigir(string $destino): never
 {
     header('Location: ' . $destino);
@@ -253,7 +253,7 @@ class Validacion
             return;
         }
         recordar_formulario($this->errores, $_POST);
-        flash('error', 'Revisá los campos marcados: ' . implode(' ', $this->errores));
+        flash('error', 'Revisa los campos marcados: ' . implode(' ', $this->errores));
         redirigir($destino);
     }
 }
@@ -276,10 +276,13 @@ function campo(
     // guardados); 'id' evita repetir ids cuando hay varios formularios iguales.
     $valor = array_key_exists('valor', $opciones) ? (string) $opciones['valor'] : valor_previo($nombre, $defecto);
     $id = (string) ($opciones['id'] ?? 'c_' . $nombre);
+    $id_error = $id . '_error';
+    $id_ayuda = $id . '_ayuda';
+    $descripciones = [];
 
     $html = '<div class="campo' . ($error !== null ? ' con-error' : '') . '">'
         . '<label for="' . h($id) . '">' . h($etiqueta)
-        . (isset($opciones['obligatorio']) ? ' <span class="requerido">*</span>' : '')
+        . (isset($opciones['obligatorio']) ? ' <span class="requerido" aria-hidden="true">*</span>' : '')
         . '</label>';
 
     $extra = '';
@@ -290,6 +293,16 @@ function campo(
     }
     if (isset($opciones['obligatorio'])) {
         $extra .= ' required';
+    }
+    if ($error !== null) {
+        $extra .= ' aria-invalid="true"';
+        $descripciones[] = $id_error;
+    }
+    if (isset($opciones['ayuda'])) {
+        $descripciones[] = $id_ayuda;
+    }
+    if ($descripciones !== []) {
+        $extra .= ' aria-describedby="' . h(implode(' ', $descripciones)) . '"';
     }
 
     if ($tipo === 'select') {
@@ -308,10 +321,10 @@ function campo(
     }
 
     if ($error !== null) {
-        $html .= '<div class="error-campo">' . h($error) . '</div>';
+        $html .= '<div class="error-campo" id="' . h($id_error) . '">' . h($error) . '</div>';
     }
     if (isset($opciones['ayuda'])) {
-        $html .= '<div class="ayuda-campo">' . h((string) $opciones['ayuda']) . '</div>';
+        $html .= '<div class="ayuda-campo" id="' . h($id_ayuda) . '">' . h((string) $opciones['ayuda']) . '</div>';
     }
 
     return $html . '</div>';

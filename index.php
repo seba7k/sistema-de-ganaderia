@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * Front controller: toda petición entra por acá.
+ * Front controller: toda petición entra por aquí.
  *
  * En Apache/cPanel lo decide el .htaccess. Con el servidor de desarrollo de PHP,
  * este mismo archivo hace de script de ruteo:
@@ -100,9 +100,9 @@ try {
     error_log('[ganaderia] base de datos: ' . $error->getMessage());
     registrar_error_servidor('CRITICO', 'Base de datos sin conexión', $error->getMessage(), $error->getFile(), $error->getLine());
     $mensaje = motor_bd() === 'mysql'
-        ? 'No se pudo conectar a la base MySQL. Revisá en config.php el nombre de la base, el usuario y la clave, '
+        ? 'No se pudo conectar a la base MySQL. Revisa en config.php el nombre de la base, el usuario y la clave, '
           . 'y que en cPanel el usuario esté agregado a la base con «Todos los privilegios».'
-        : 'No se pudo abrir la base SQLite. Revisá que PHP pueda escribir en la carpeta datos/.';
+        : 'No se pudo abrir la base SQLite. Revisa que PHP pueda escribir en la carpeta datos/.';
     if ($es_api) {
         responder_falla_api('El servidor no tiene conexión con la base de datos.');
     }
@@ -142,7 +142,7 @@ if (!headers_sent()) {
 
 iniciar_sesion_php();
 
-// El aviso de inactividad de la web pregunta acá si la sesión sigue viva. Consultar
+// El aviso de inactividad de la web pregunta aquí si la sesión sigue viva. Consultar
 // cuenta como actividad, así que «Seguir conectado» la renueva.
 if ($ruta === '/mantener-sesion') {
     header('Content-Type: application/json; charset=utf-8');
@@ -159,7 +159,7 @@ if ($ruta === '/mantener-sesion') {
     exit;
 }
 
-// Un cuerpo desmedido se corta acá y no ocupa memoria dibujando una página.
+// Un cuerpo desmedido se corta aquí y no ocupa memoria dibujando una página.
 if (isset($_SERVER['CONTENT_LENGTH']) && (int) $_SERVER['CONTENT_LENGTH'] > 4000000) {
     http_response_code(413);
     exit;

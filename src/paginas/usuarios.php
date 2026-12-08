@@ -47,7 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             redirigir($volver);
         }
         if ($usuario_id === $yo) {
-            flash('error', 'No podés cambiar tu propio acceso: pedíselo a otro administrador.');
+            flash('error', 'No puedes cambiar tu propio acceso: solicítaselo a otro administrador.');
             redirigir($volver);
         }
 
@@ -66,7 +66,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 redirigir($volver);
             }
             if ($ultimo_admin && $rol_nuevo !== 'ADMINISTRADOR') {
-                flash('error', 'Es el único administrador activo: nombrá a otro antes de cambiarle el rol.');
+                flash('error', 'Es el único administrador activo: designa a otro antes de cambiarle el rol.');
                 redirigir($volver);
             }
             if ($rol_nuevo === $miembro['rol']) {
@@ -178,7 +178,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $coincide = mb_strtolower($existente['nombre']) === mb_strtolower(entrada('nombre'))
             && mb_strtolower($existente['apellido']) === mb_strtolower(entrada('apellido'));
         if (!$coincide) {
-            $validacion->agregar('email', 'Ese correo ya está en uso. Si es la misma persona, escribí su nombre y apellido tal como los tiene registrados.');
+            $validacion->agregar('email', 'Ese correo ya está en uso. Si es la misma persona, escribe su nombre y apellido tal como los tiene registrados.');
             $existente = null;
         }
     }
@@ -456,7 +456,7 @@ $con_mva = array_values(array_filter(
                   echo '<div class="error-campo">' . h($errores_mva['usuario_id']) . '</div>';
               }
               ?>
-              <div class="secundario">Dejá los tres campos vacíos para quitar el registro</div>
+              <div class="secundario">Deja los tres campos vacíos para quitar el registro</div>
             <?php endif; ?>
           </td>
         </tr>

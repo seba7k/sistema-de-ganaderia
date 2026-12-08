@@ -38,9 +38,9 @@ abrir_pagina('Solicitudes de datos', 'Pedidos de acceso, rectificación, supresi
 
 echo ayuda_pantalla('¿Cómo se responde?', [
     'Plazo' => 'Cada solicitud tiene una fecha límite (' . (int) config_privacidad()['dias_respuesta'] . ' días corridos desde que se hizo; se cambia en config.php → privacidad). Las vencidas aparecen en rojo.',
-    'Acceso y portabilidad' => 'La persona ya puede descargar sus datos desde «Mis datos». Respondé confirmándolo o agregando lo que falte.',
-    'Rectificación' => 'Corregí el dato en Usuarios y respondé contando qué se cambió.',
-    'Supresión' => 'Si corresponde, marcá «Anonimizar» al responder: la cuenta queda sin nombre, correo ni teléfono y no puede ingresar. Los registros sanitarios y de movimientos se conservan porque los exige el SAG.',
+    'Acceso y portabilidad' => 'La persona ya puede descargar sus datos desde «Mis datos». Responde confirmándolo o agregando lo que falte.',
+    'Rectificación' => 'Corrige el dato en Usuarios y responde contando qué se cambió.',
+    'Supresión' => 'Si corresponde, selecciona «Anonimizar» al responder: la cuenta queda sin nombre, correo ni teléfono y no puede ingresar. Los registros sanitarios y de movimientos se conservan porque los exige el SAG.',
     'Rechazo' => 'Se puede rechazar con un motivo (por ejemplo, un dato que la normativa sanitaria obliga a guardar). La persona puede reclamar ante la Agencia de Protección de Datos Personales.',
 ]);
 ?>

@@ -63,7 +63,7 @@ abrir_pagina(
     ['Bitácora'],
 );
 
-echo ayuda_pantalla('¿Qué se guarda acá?', [
+echo ayuda_pantalla('¿Qué registra la bitácora?', [
     'Correcciones' => 'Cuando alguien cambia la ficha de un animal, queda el dato anterior y el nuevo.',
     'Anulaciones' => 'Un pesaje, una entrega, un tratamiento, una baja o una nota anulados, con el motivo que escribió quien los anuló.',
     'Accesos' => 'Ingresos fallidos, bloqueos por muchos intentos y sesiones abiertas desde la app de terreno.',

@@ -5,7 +5,7 @@ declare(strict_types=1);
  * Planillas Excel (.xlsx) sin librerías externas.
  *
  * Un .xlsx es un ZIP con unos pocos XML adentro. En un hosting compartido no
- * siempre está la extensión `zip` de PHP, así que el ZIP también se arma acá:
+ * siempre está la extensión `zip` de PHP, así que el ZIP también se arma aquí:
  * cabeceras locales, directorio central y CRC32. Si está zlib (casi siempre),
  * los archivos van comprimidos; si no, guardados tal cual, que también es válido.
  *

@@ -22,7 +22,7 @@ if ($instalacion && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $clave = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
 
     if (!verificar_csrf(is_string($_POST['csrf'] ?? null) ? $_POST['csrf'] : null)) {
-        $errores_instalacion[] = 'La página estuvo abierta demasiado tiempo. Volvé a intentar.';
+        $errores_instalacion[] = 'La página estuvo abierta demasiado tiempo. Vuelve a intentar.';
     }
     foreach ([
         'organizacion' => 'El nombre del campo o empresa',
@@ -71,7 +71,7 @@ if ($instalacion && $_SERVER['REQUEST_METHOD'] === 'POST') {
             header('Location: ' . url('/'));
             exit;
         }
-        $errores_instalacion[] = 'Ya se había creado una cuenta: ingresá con ella.';
+        $errores_instalacion[] = 'Ya se había creado una cuenta: ingresa con ella.';
     }
 }
 
@@ -82,7 +82,7 @@ if (!$instalacion && $_SERVER['REQUEST_METHOD'] === 'POST') {
     // formulario en nombre de quien tenga la página abierta.
     $resultado = verificar_csrf(isset($_POST['csrf']) ? (string) $_POST['csrf'] : null)
         ? intentar_login($email, (string) ($_POST['password'] ?? ''))
-        : ['ok' => false, 'error' => 'La página estuvo abierta demasiado tiempo. Volvé a intentar.'];
+        : ['ok' => false, 'error' => 'La página estuvo abierta demasiado tiempo. Vuelve a intentar.'];
 
     if ($resultado['ok'] ?? false) {
         header('Location: ' . url('/'));
@@ -94,7 +94,7 @@ if (!$instalacion && $_SERVER['REQUEST_METHOD'] === 'POST') {
 /* Aviso de cierre por inactividad: llega marcado en la sesión (lo detectó el
    servidor) o en la dirección (lo disparó el temporizador de la página). */
 if ($error === null && (sesion_cerrada_por_inactividad() || isset($_GET['inactividad']))) {
-    $error = 'Tu sesión se cerró después de ' . MINUTOS_INACTIVIDAD . ' minutos sin actividad. Volvé a ingresar.';
+    $error = 'Tu sesión se cerró después de ' . MINUTOS_INACTIVIDAD . ' minutos sin actividad. Vuelve a ingresar.';
 }
 
 ?><!DOCTYPE html>
@@ -137,7 +137,7 @@ if ($error === null && (sesion_cerrada_por_inactividad() || isset($_GET['inactiv
   <form class="tarjeta-ingreso" method="post" action="<?= h(url('/ingresar')) ?>">
     <input type="hidden" name="csrf" value="<?= h(token_csrf()) ?>">
     <h1>Primera configuración</h1>
-    <p class="lema">Creá el campo y la cuenta de administrador. Después vas a poder dar acceso al resto del equipo.</p>
+    <p class="lema">Crea el campo y la cuenta de administrador. Después vas a poder dar acceso al resto del equipo.</p>
 
     <?php if ($errores_instalacion !== []): ?>
       <div class="mensaje error">
@@ -164,11 +164,17 @@ if ($error === null && (sesion_cerrada_por_inactividad() || isset($_GET['inactiv
     </div>
     <div class="campo">
       <label for="password">Contraseña</label>
-      <input type="password" id="password" name="password" minlength="10" autocomplete="new-password" required>
+      <div class="campo-contrasena">
+        <input type="password" id="password" name="password" minlength="10" autocomplete="new-password" required>
+        <button type="button" class="ver-contrasena" aria-controls="password" aria-label="Mostrar contraseña" data-ver-contrasena hidden>Mostrar</button>
+      </div>
     </div>
     <div class="campo">
       <label for="password_repetida">Repetir contraseña</label>
-      <input type="password" id="password_repetida" name="password_repetida" minlength="10" autocomplete="new-password" required>
+      <div class="campo-contrasena">
+        <input type="password" id="password_repetida" name="password_repetida" minlength="10" autocomplete="new-password" required>
+        <button type="button" class="ver-contrasena" aria-controls="password_repetida" aria-label="Mostrar confirmación de contraseña" data-ver-contrasena hidden>Mostrar</button>
+      </div>
     </div>
 
     <button class="boton" type="submit">Crear y entrar</button>
@@ -181,7 +187,7 @@ if ($error === null && (sesion_cerrada_por_inactividad() || isset($_GET['inactiv
   <form class="tarjeta-ingreso" method="post" action="<?= h(url('/ingresar')) ?>">
     <input type="hidden" name="csrf" value="<?= h(token_csrf()) ?>">
     <h1>Ingresar</h1>
-    <p class="lema">Usá el correo y la contraseña de tu cuenta.</p>
+    <p class="lema">Usa el correo y la contraseña de tu cuenta.</p>
 
     <?php if ($error !== null): ?>
       <div class="mensaje error">
@@ -198,7 +204,10 @@ if ($error === null && (sesion_cerrada_por_inactividad() || isset($_GET['inactiv
 
     <div class="campo">
       <label for="password">Contraseña</label>
-      <input type="password" id="password" name="password" autocomplete="current-password" required>
+      <div class="campo-contrasena">
+        <input type="password" id="password" name="password" autocomplete="current-password" required>
+        <button type="button" class="ver-contrasena" aria-controls="password" aria-label="Mostrar contraseña" data-ver-contrasena hidden>Mostrar</button>
+      </div>
     </div>
 
     <button class="boton" type="submit">Entrar</button>

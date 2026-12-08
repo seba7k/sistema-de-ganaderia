@@ -50,7 +50,7 @@ function config_privacidad(): array
     return array_merge([
         // A quién se escribe para ejercer derechos. Vacío: se muestra el del administrador.
         'correo_contacto' => '',
-        // Días corridos para responder una solicitud. Revisá el plazo vigente con tu asesor.
+        // Días corridos para responder una solicitud. Revisa el plazo vigente con tu asesor.
         'dias_respuesta' => 30,
         // Días que se guardan las IP de la bitácora.
         'dias_ip_bitacora' => 180,
@@ -89,8 +89,8 @@ function politica_privacidad(?int $org): array
         ['titulo' => '1. Quién es responsable de tus datos', 'parrafos' => [
             'El responsable del tratamiento es ' . $responsable . '. Es quien decide para qué se usan los datos que se cargan en este sistema de gestión ganadera.',
             $contacto !== ''
-                ? 'Para cualquier consulta o para ejercer tus derechos, escribí a ' . $contacto . ' o usá la sección «Mis datos» dentro del sistema.'
-                : 'Para cualquier consulta o para ejercer tus derechos, usá la sección «Mis datos» dentro del sistema o escribí al administrador de tu organización.',
+                ? 'Para cualquier consulta o para ejercer tus derechos, escribe a ' . $contacto . ' o usa la sección «Mis datos» dentro del sistema.'
+                : 'Para cualquier consulta o para ejercer tus derechos, usa la sección «Mis datos» dentro del sistema o escribe al administrador de tu organización.',
         ]],
         ['titulo' => '2. Qué datos personales se tratan', 'parrafos' => [
             'De las personas que usan el sistema: nombre, apellido, correo, teléfono (si se cargó), rol, predios a los que tiene acceso, fecha del último ingreso y los dispositivos donde se instaló la app de terreno.',
@@ -110,14 +110,14 @@ function politica_privacidad(?int $org): array
             'El proveedor del servidor (hosting) los almacena por encargo del responsable. Si se configuran avisos de errores (correo, Telegram o webhook), esos avisos salen con los correos, RUT y números largos enmascarados.',
         ]],
         ['titulo' => '5. Cuánto tiempo se guardan', 'parrafos' => [
-            'Tu cuenta, mientras tengas relación con el responsable. Al terminar, se desactiva; si pedís la supresión, se anonimiza.',
+            'Tu cuenta, mientras tengas relación con el responsable. Al terminar, se desactiva; si solicitas la supresión, se anonimiza.',
             'Los registros sanitarios, de tratamientos y de movimientos de animales se conservan el tiempo que exige la normativa sanitaria, porque son la trazabilidad del ganado. Si se suprime tu cuenta, esos registros quedan sin tu nombre.',
             'Las direcciones IP de la bitácora se borran a los ' . (int) $c['dias_ip_bitacora'] . ' días. Los intentos de ingreso fallidos, al día siguiente.',
         ]],
         ['titulo' => '6. Tus derechos', 'parrafos' => [
-            'Podés pedir acceso a tus datos, rectificarlos, suprimirlos, oponerte a un tratamiento, recibirlos en un archivo (portabilidad) y pedir su bloqueo mientras se revisa un reclamo.',
-            'Dentro del sistema, en «Mis datos», podés descargar tus datos y hacer cualquier solicitud. El responsable debe responder dentro de ' . (int) $c['dias_respuesta'] . ' días corridos.',
-            'Si no recibís respuesta o no estás de acuerdo, podés recurrir por las vías previstas en la Ley 19.628. El régimen de reclamos ante la Agencia de Protección de Datos Personales se aplica conforme a la vigencia establecida por las leyes 21.719 y 21.855.',
+            'Puedes pedir acceso a tus datos, rectificarlos, suprimirlos, oponerte a un tratamiento, recibirlos en un archivo (portabilidad) y pedir su bloqueo mientras se revisa un reclamo.',
+            'Dentro del sistema, en «Mis datos», puedes descargar tus datos y hacer cualquier solicitud. El responsable debe responder dentro de ' . (int) $c['dias_respuesta'] . ' días corridos.',
+            'Si no recibes respuesta o no estás de acuerdo, puedes recurrir por las vías previstas en la Ley 19.628. El régimen de reclamos ante la Agencia de Protección de Datos Personales se aplica conforme a la vigencia establecida por las leyes 21.719 y 21.855.',
         ]],
         ['titulo' => '7. Cómo se protegen', 'parrafos' => [
             'Las contraseñas se guardan mediante un hash. En producción, la conexión debe usar HTTPS. Se aplican permisos según el rol, cierre de sesión por inactividad, controles ante intentos repetidos de ingreso y bitácora de cambios.',
@@ -187,14 +187,14 @@ function op_solicitud_datos(int $org, int $usuario_id, array $d): array
     $detalle = dato_texto($d, 'detalle');
     $errores = [];
     if (!isset(TIPOS_SOLICITUD[$tipo])) {
-        $errores['tipo'] = 'Elegí qué querés pedir.';
+        $errores['tipo'] = 'Selecciona el tipo de solicitud.';
     }
     if (in_array($tipo, ['RECTIFICACION', 'OPOSICION'], true) && mb_strlen($detalle) < 5) {
-        $errores['detalle'] = $tipo === 'RECTIFICACION' ? 'Contá qué dato hay que corregir y cuál es el correcto.' : 'Contá a qué uso de tus datos te oponés.';
+        $errores['detalle'] = $tipo === 'RECTIFICACION' ? 'Indica qué dato hay que corregir y cuál es el correcto.' : 'Indica a qué uso de tus datos te opones.';
     }
     $abierta = valor("SELECT id FROM solicitudes_datos WHERE organizacion_id = ? AND usuario_id = ? AND tipo = ? AND estado = 'PENDIENTE'", [$org, $usuario_id, $tipo]);
     if ($abierta !== null && !isset($errores['tipo'])) {
-        $errores['tipo'] = 'Ya tenés una solicitud de este tipo pendiente.';
+        $errores['tipo'] = 'Ya tienes una solicitud de este tipo pendiente.';
     }
     if ($errores !== []) {
         throw new ErrorOperacion($errores);
@@ -223,14 +223,14 @@ function op_responder_solicitud(int $org, int $admin_id, array $d): array
         $errores['solicitud_id'] = 'Esa solicitud no existe o ya fue respondida.';
     }
     if (!in_array($estado, ['RESPONDIDA', 'RECHAZADA'], true)) {
-        $errores['estado'] = 'Indicá si se responde o se rechaza.';
+        $errores['estado'] = 'Indica si se responde o se rechaza.';
     }
     if (mb_strlen($respuesta) < 5) {
-        $errores['respuesta'] = 'Escribí la respuesta que va a ver la persona (y el motivo si se rechaza).';
+        $errores['respuesta'] = 'Escribe la respuesta que va a ver la persona (y el motivo si se rechaza).';
     }
     $anonimizar = $solicitud !== null && $solicitud['tipo'] === 'SUPRESION' && $estado === 'RESPONDIDA' && dato_si($d, 'anonimizar');
     if ($anonimizar && (int) $solicitud['usuario_id'] === $admin_id) {
-        $errores['anonimizar'] = 'No podés anonimizar tu propia cuenta: pedíselo a otro administrador.';
+        $errores['anonimizar'] = 'No puedes anonimizar tu propia cuenta: solicítaselo a otro administrador.';
     }
     if ($errores !== []) {
         throw new ErrorOperacion($errores);

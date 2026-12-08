@@ -165,7 +165,7 @@ $campo_filtro = static fn (string $etiqueta, string $control): string => '<div c
   <header>
     <div>
       <h2>Filtros</h2>
-      <div class="sub">Elegí qué traer. La vista previa de abajo muestra exactamente lo que se va a descargar.</div>
+      <div class="sub">Selecciona los datos que deseas exportar. La vista previa muestra el contenido de la descarga.</div>
     </div>
   </header>
   <form method="get" action="<?= h(url('/exportar')) ?>" class="formulario">

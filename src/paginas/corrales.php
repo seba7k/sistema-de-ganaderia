@@ -73,7 +73,7 @@ if (puede('registrar_traslado')) {
     $errores = errores_formulario();
 
     $opciones_origen = ['' => 'Corral de origen'];
-    $opciones_destino = ['' => 'Elegí el destino'];
+    $opciones_destino = ['' => 'Selecciona el destino'];
     foreach ($corrales as $corral_opcion) {
         $libre = (int) $corral_opcion['capacidad_maxima'] - (int) $corral_opcion['ocupacion'];
         $opciones_origen[(int) $corral_opcion['id']] = $corral_opcion['nombre']
@@ -89,7 +89,7 @@ if (puede('registrar_traslado')) {
         ]),
         campo('identificaciones', 'O animales puntuales', $errores, 'text', '', [
             'placeholder' => 'A-0142, A-0143, P-0007',
-            'ayuda' => 'Separados por coma; si los completás, se ignora el origen',
+            'ayuda' => 'Separa las identificaciones con comas. Si las ingresas, se omite el corral de origen.',
         ]),
         campo('destino_id', 'Hacia', $errores, 'select', '', ['items' => $opciones_destino, 'obligatorio' => true]),
         campo('fecha', 'Fecha', $errores, 'date', hoy(), ['obligatorio' => true, 'max' => hoy()]),

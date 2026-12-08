@@ -273,7 +273,7 @@ function clave_huella(): string
     }
     $leida = is_file($archivo) ? require $archivo : null;
     if (!is_string($leida) || strlen($leida) < 32) {
-        throw new RuntimeException('No se pudo leer ni crear datos/clave-huella.php: revisá los permisos de la carpeta datos.');
+        throw new RuntimeException('No se pudo leer ni crear datos/clave-huella.php: revisa los permisos de la carpeta datos.');
     }
     return $clave = $leida;
 }
@@ -461,7 +461,7 @@ function vaciar_base(): void
 /**
  * Ejecuta una consulta con parámetros ligados.
  *
- * Todas las consultas pasan por acá con placeholders: nunca se interpola un valor
+ * Todas las consultas pasan por aquí con placeholders: nunca se interpola un valor
  * dentro del SQL, que es de donde salen las inyecciones.
  */
 function consultar(string $sql, array $parametros = []): PDOStatement
@@ -491,7 +491,7 @@ function valor(string $sql, array $parametros = []): mixed
 /**
  * Bitácora: quién cambió o anuló algo ya cargado, y los hechos de acceso.
  *
- * Vive acá, con la conexión, porque la usan tanto la autenticación (ingresos
+ * Vive aquí, con la conexión, porque la usan tanto la autenticación (ingresos
  * fallidos, bloqueos) como las operaciones de negocio (correcciones, anulaciones).
  */
 function registrar_bitacora(

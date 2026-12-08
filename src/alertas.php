@@ -309,7 +309,7 @@ function errores_sin_revisar()
 
 /**
  * Engancha el registro a PHP: excepciones las pasa el manejador del arranque;
- * acá se agregan los errores fatales, que no pasan por ningún manejador.
+ * aquí se agregan los errores fatales, que no pasan por ningún manejador.
  */
 function activar_alertas_de_errores()
 {

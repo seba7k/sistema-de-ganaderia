@@ -439,7 +439,7 @@ function cargar_datos_demo(PDO $pdo): void
     );
 
     /* ---------- Rodeo de cría: genealogía, servicios y partos ----------
-       El establecimiento es de ciclo completo: los terneros nacen acá, se
+       El establecimiento es de ciclo completo: los terneros nacen aquí, se
        recrían y terminan en engorda. Por eso las temporadas viejas dejan
        animales que hoy están en otra etapa del ciclo. */
 

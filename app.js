@@ -1,7 +1,7 @@
 /* ============================================================
    Gestión ganadera — comportamiento de la interfaz
 
-   Sin librerías. Todo lo que hay acá mejora una página que ya
+   Sin librerías. Todo lo que hay aquí mejora una página que ya
    funciona sin JavaScript: si el archivo no carga, se sigue
    pudiendo navegar, filtrar por el formulario y leer las tablas.
    ============================================================ */
@@ -48,6 +48,8 @@
 
     const abridores = document.querySelectorAll('[data-abrir-cajon]');
     const cerradores = document.querySelectorAll('[data-cerrar-cajon]');
+    const fondo = document.querySelectorAll('.marco, .nav-inferior, .saltar');
+    let abridorActivo = null;
 
     // En escritorio el menú es una barra lateral fija y siempre visible; solo
     // en pantallas angostas pasa a ser un cajón que se esconde.
@@ -60,19 +62,26 @@
       else cajon.removeAttribute('aria-hidden');
     };
 
-    const abrir = () => {
+    const abrir = (abridor) => {
+      abridorActivo = abridor;
       cajon.classList.add('abierto');
       velo.classList.add('visible');
       document.body.classList.add('sin-scroll');
       ocultarSiCorresponde();
-      const primero = cajon.querySelector('.opcion.activo, a, button');
+      abridores.forEach((boton) => boton.setAttribute('aria-expanded', 'true'));
+      const primero = cajon.querySelector('.opcion.activo') || cajon.querySelector('[data-cerrar-cajon]');
       if (primero) primero.focus({ preventScroll: true });
+      fondo.forEach((elemento) => { elemento.inert = true; });
     };
 
     const cerrar = () => {
       cajon.classList.remove('abierto');
       velo.classList.remove('visible');
       document.body.classList.remove('sin-scroll');
+      fondo.forEach((elemento) => { elemento.inert = false; });
+      abridores.forEach((boton) => boton.setAttribute('aria-expanded', 'false'));
+      if (esCajon.matches) abridorActivo?.focus({ preventScroll: true });
+      abridorActivo = null;
       ocultarSiCorresponde();
     };
 
@@ -86,7 +95,7 @@
     const activo = cajon.querySelector('.cajon-nav .opcion.activo');
     if (activo && !esCajon.matches) activo.scrollIntoView({ block: 'nearest' });
 
-    abridores.forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); abrir(); }));
+    abridores.forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); abrir(b); }));
     cerradores.forEach((b) => b.addEventListener('click', cerrar));
     velo.addEventListener('click', cerrar);
     document.addEventListener('keydown', (e) => {
@@ -99,7 +108,7 @@
 
      El CSS convierte cada fila en una ficha y muestra el rótulo
      con `content: attr(data-etiqueta)`. En vez de repetir el
-     rótulo en el HTML de las ocho páginas, se copia acá desde el
+     rótulo en el HTML de las ocho páginas, se copia aquí desde el
      encabezado de la propia tabla.
      -------------------------------------------------------- */
   function rotularCeldas(tabla) {
@@ -237,7 +246,7 @@
      Filas que llevan a otra pantalla
 
      El enlace real vive en la celda (así funciona sin JavaScript
-     y se puede abrir en otra pestaña); acá se agranda el área
+     y se puede abrir en otra pestaña); aquí se agranda el área
      sensible a toda la fila.
      -------------------------------------------------------- */
   function filasEnlazadas() {
@@ -254,7 +263,7 @@
      Cierre de sesión por inactividad
 
      El servidor cierra la sesión tras N minutos sin peticiones.
-     Acá se avisa cinco minutos antes, y al cumplirse se lleva a
+     Aquí se avisa cinco minutos antes, y al cumplirse se lleva a
      la pantalla de ingreso: si no, quien vuelve al computador
      llenaría un formulario que se pierde al enviarlo.
 
@@ -373,6 +382,18 @@
      Arranque
      -------------------------------------------------------- */
   function iniciar() {
+    document.querySelectorAll('[data-ver-contrasena]').forEach((boton) => {
+      const campo = document.getElementById(boton.getAttribute('aria-controls'));
+      const nombre = campo.id === 'password_repetida' ? 'confirmación de contraseña' : 'contraseña';
+      boton.hidden = false;
+      boton.addEventListener('click', () => {
+        const mostrar = campo.type === 'password';
+        campo.type = mostrar ? 'text' : 'password';
+        const accion = mostrar ? 'Ocultar' : 'Mostrar';
+        boton.textContent = accion;
+        boton.setAttribute('aria-label', accion + ' ' + nombre);
+      });
+    });
     anularConMotivo();
     menuEscritorio();
     cajonMovil();

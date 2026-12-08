@@ -64,7 +64,7 @@ function enlaces_tipografia(): string
  *
  * Una sola declaración alimenta cuatro cosas: el menú desplegable de la barra,
  * el menú lateral del teléfono, las tarjetas de la portada y el pie. Agregar un
- * módulo acá lo hace aparecer en los cuatro lugares, con el mismo texto y el
+ * módulo aquí lo hace aparecer en los cuatro lugares, con el mismo texto y el
  * mismo permiso.
  */
 function modulos(): array
@@ -201,7 +201,7 @@ function accesos_rapidos(): array
  * Recuerda qué sección está abierta.
  *
  * La barra inferior del teléfono se dibuja al cerrar la página, cuando ya se
- * perdió el parámetro que recibió `abrir_pagina()`. Guardarlo acá evita tener
+ * perdió el parámetro que recibió `abrir_pagina()`. Guardarlo aquí evita tener
  * que pasar la ruta dos veces en cada una de las páginas.
  */
 function ruta_activa_actual(?string $definir = null): string
@@ -307,7 +307,7 @@ function abrir_pagina(
 <div class="marco">
 <header class="barra">
   <div class="barra-interior">
-    <button class="hamburguesa" type="button" data-abrir-cajon aria-label="Abrir menú" aria-controls="cajon"><?= icono('menu') ?></button>
+    <button class="hamburguesa" type="button" data-abrir-cajon aria-label="Abrir menú" aria-controls="cajon" aria-expanded="false"><?= icono('menu') ?></button>
 
     <a class="logo logo-barra" href="<?= h(url('/')) ?>">
       <span class="sello"><?= marca(22) ?></span>
@@ -382,7 +382,7 @@ function abrir_pagina(
 </header>
 
 
-<main class="contenido" id="contenido">
+<main class="contenido" id="contenido" tabindex="-1">
   <div class="limite">
     <div class="titulo-pagina">
       <?php if ($migas !== []): ?>
@@ -422,12 +422,12 @@ function cerrar_pagina(string $ruta_activa = ''): void
 <nav class="nav-inferior" aria-label="Accesos rápidos">
   <div class="fila">
     <?php foreach (accesos_rapidos() as $acceso): ?>
-      <a class="<?= $ruta_activa === $acceso['ruta'] ? 'activo' : '' ?>" href="<?= h(url_modulo($acceso['ruta'])) ?>">
+      <a class="<?= $ruta_activa === $acceso['ruta'] ? 'activo' : '' ?>" href="<?= h(url_modulo($acceso['ruta'])) ?>" <?= $ruta_activa === $acceso['ruta'] ? 'aria-current="page"' : '' ?>>
         <span class="icono" style="--c: <?= $acceso['color'] ?>"><?= $acceso['icono'] ?></span>
         <?= h($acceso['nombre']) ?>
       </a>
     <?php endforeach; ?>
-    <button type="button" data-abrir-cajon aria-label="Abrir menú completo">
+    <button type="button" data-abrir-cajon aria-label="Abrir menú completo" aria-controls="cajon" aria-expanded="false">
       <span class="icono"><?= icono('menu') ?></span>
       Menú
     </button>

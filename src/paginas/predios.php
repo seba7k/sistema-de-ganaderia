@@ -103,7 +103,7 @@ echo cerrar_alta();
   <header>
     <div>
       <h2>Campos</h2>
-      <div class="sub">Tocá «Trabajar acá» para que el sistema muestre ese predio</div>
+      <div class="sub">Selecciona un predio para consultar sus registros</div>
     </div>
   </header>
   <div class="tabla-scroll">
@@ -127,13 +127,13 @@ echo cerrar_alta();
           <td class="num principal"><?= numero((int) $predio['animales']) ?></td>
           <td>
             <?php if ((int) $predio['id'] === predio_actual()): ?>
-              <?= insignia('Trabajando acá', 'ok') ?>
+              <?= insignia('Predio activo', 'ok') ?>
             <?php else: ?>
               <form method="post" action="<?= h(url('/predio')) ?>">
                 <input type="hidden" name="csrf" value="<?= h(token_csrf()) ?>">
                 <input type="hidden" name="id" value="<?= (int) $predio['id'] ?>">
                 <input type="hidden" name="volver" value="/predios">
-                <button class="boton suave" type="submit">Trabajar acá</button>
+                <button class="boton suave" type="submit">Seleccionar predio</button>
               </form>
             <?php endif; ?>
           </td>
@@ -161,7 +161,7 @@ echo cerrar_alta();
         <?php endif; ?>
       <?php endforeach; ?>
       <?php if ($predios === []): ?>
-        <tr><td colspan="5" class="vacio">Todavía no hay predios. Agregá el primero arriba.</td></tr>
+        <tr><td colspan="5" class="vacio">Aún no hay predios registrados.</td></tr>
       <?php endif; ?>
       </tbody>
     </table>

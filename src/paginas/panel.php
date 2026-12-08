@@ -9,9 +9,7 @@ require_once __DIR__ . '/../dominio/indicadores.php';
 /**
  * Portada.
  *
- * Criterio: cuatro números arriba, lo que necesita atención después, y recién
- * entonces los accesos a cada módulo. El detalle vive en su propia pantalla —
- * acá va lo que se mira de un vistazo antes de salir al corral.
+ * Indicadores del predio, alertas y ocupación de los corrales.
  */
 
 $org = organizacion_actual();
@@ -140,7 +138,7 @@ if ($vacas_descarte !== []) {
 }
 
 /* Pesajes que bajaron o que suben más de lo posible: casi siempre es un error
-   de tipeo o se pesó otro animal. */
+   de digitación o se pesó otro animal. */
 $alertas_pesaje = puede('ver_hacienda') ? alertas_de_pesaje($org, 30, $predio) : [];
 if ($alertas_pesaje !== []) {
     $pendientes[] = [
@@ -157,47 +155,6 @@ if ($alertas_pesaje !== []) {
         'accion'  => count($alertas_pesaje) === 1 ? 'Ver ficha' : 'Ver hacienda',
     ];
 }
-
-/* --- Dato de cabecera para cada tarjeta de módulo --- */
-
-/* Las entregas de un predio son las de sus corrales Y las de sus animales: una
-   entrega individual no tiene corral, y mirando solo el corral desaparecía del
-   total justo en el caso de crianza. */
-$consumo_ms = (float) valor(
-    'SELECT COALESCE(SUM(e.kg_materia_seca), 0) FROM entregas_alimento e
-       LEFT JOIN corrales c ON c.id = e.corral_id
-       LEFT JOIN animales a ON a.id = e.animal_id
-      WHERE e.organizacion_id = ? AND e.fecha >= ? AND e.anulada = 0'
-    . ($predio === null ? '' : ' AND (c.establecimiento_id = ' . $predio . ' OR a.establecimiento_id = ' . $predio . ')'),
-    [$org, hace_dias(30)],
-);
-
-$resumen_modulos = [
-    '/hacienda'     => [numero($cabezas), 'cabezas activas'],
-    '/corrales'     => [$ocupacion_pct . '%', 'de ocupación'],
-    '/alimentacion' => [numero($consumo_ms / 1000, 1) . ' t', 'materia seca / 30 días'],
-    '/sanidad'      => [numero($animales_con_retiro), 'con retiro sin cumplir'],
-    '/reproduccion' => [
-        numero((int) valor(
-            "SELECT COUNT(*) FROM servicios s LEFT JOIN partos p ON p.servicio_id = s.id
-              JOIN animales a ON a.id = s.vaca_id
-              WHERE s.organizacion_id = ? AND s.resultado = 'PRENADA' AND p.id IS NULL" . filtro_predio('a'),
-            [$org],
-        )),
-        'vacas gestando',
-    ],
-    '/lotes'        => [numero($lotes_activos), 'lotes en curso'],
-    '/app/'         => ['Sin señal', 'se instala en el teléfono'],
-    '/insumos'      => [numero(count($stock_bajo)), 'por reponer'],
-    '/usuarios'     => [
-        numero((int) valor('SELECT COUNT(*) FROM membresias WHERE organizacion_id = ? AND activa = 1', [$org])),
-        'personas con acceso',
-    ],
-    '/predios'      => [
-        numero(count(predios_permitidos())),
-        'campos del propietario',
-    ],
-];
 
 abrir_pagina(
     'Panel',
@@ -289,37 +246,6 @@ if (puede('gestionar_usuarios') && ($pendientes_datos = solicitudes_pendientes(o
     </div>
   </section>
 <?php endif; ?>
-
-<section class="bloque" style="border: 0; background: none; box-shadow: none; overflow: visible;">
-  <header style="border: 0; padding: 0 0 var(--e3);">
-    <div>
-      <h2>Módulos</h2>
-      <div class="sub">Cada uno abre su propia pantalla con el detalle completo</div>
-    </div>
-  </header>
-
-  <?php foreach (array_keys(modulos()) as $grupo): ?>
-    <?php $visibles = modulos_visibles($grupo); ?>
-    <?php if ($visibles === []) { continue; } ?>
-    <div class="modulos">
-      <?php foreach ($visibles as $modulo): ?>
-        <?php [$valor_clave, $unidad] = $resumen_modulos[$modulo['ruta']] ?? ['', '']; ?>
-        <a class="modulo" href="<?= h(url_modulo($modulo['ruta'])) ?>">
-          <div class="cabeza">
-            <span class="simbolo" style="--c: <?= $modulo['color'] ?>"><?= $modulo['icono'] ?></span>
-            <h3><?= h($modulo['nombre']) ?></h3>
-          </div>
-          <p class="descripcion"><?= h($modulo['detalle']) ?></p>
-          <div class="remate">
-            <span class="valor"><?= h($valor_clave) ?></span>
-            <span class="unidad"><?= h($unidad) ?></span>
-            <span class="ir">Abrir</span>
-          </div>
-        </a>
-      <?php endforeach; ?>
-    </div>
-  <?php endforeach; ?>
-</section>
 
 <section class="bloque">
   <header>

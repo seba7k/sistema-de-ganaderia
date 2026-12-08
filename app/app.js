@@ -20,7 +20,7 @@
   const avisoEl = document.getElementById('aviso');
   const modalEl = document.getElementById('modal');
 
-  /* Íconos de trazo, dibujados acá: sin emojis, que cambian de aspecto en cada teléfono. */
+  /* Íconos de trazo, dibujados aquí: sin emojis, que cambian de aspecto en cada teléfono. */
   const svg = (trazo) => '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + trazo + '</svg>';
   const ICONOS = {
     marca: '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 2 22 12 12 22 2 12z" fill="currentColor"/></svg>',
@@ -150,7 +150,7 @@
 
   /* Validación MVA. Lo que ya está en la cola del teléfono —por enviar o
      rechazado— no se vuelve a ofrecer: si se rechazó, se ve en Envíos, y al
-     descartarlo vuelve a aparecer acá. */
+     descartarlo vuelve a aparecer aquí. */
   const yaEnCola = (id) => estado.cola.some((op) => esMia(op) && op.tipo === 'VALIDACION' && op.datos.tratamiento_id === id);
   const porValidar = () => (estado.catalogo?.por_validar || []).filter((t) => !yaEnCola(t.id));
   // Aviso local: la decisión final es del servidor, que vuelve a revisar la vigencia al recibir.
@@ -256,7 +256,7 @@
       await descargarCatalogo();
 
       const rechazadas = estado.cola.filter((o) => esMia(o) && o.estado === 'RECHAZADA').length;
-      if (rechazadas) aviso(rechazadas + ' registro(s) rechazados: revisalos en Envíos.', 'error');
+      if (rechazadas) aviso(rechazadas + ' registro(s) rechazados: revísalos en Envíos.', 'error');
       else if (enviados) aviso('✔ ' + enviados + ' registro(s) enviados. Datos al día.', 'ok');
       else if (manual) aviso('✔ Datos del campo al día.', 'ok');
     } catch (error) {
@@ -277,7 +277,7 @@
   async function sesionVencida(mensaje) {
     estado.sesion = null;
     await BD.borrar('sesion');
-    mostrar('ingreso', { error: mensaje || 'La sesión venció. Volvé a ingresar: lo pendiente sigue guardado.' });
+    mostrar('ingreso', { error: mensaje || 'Tu sesión venció. Vuelve a iniciar sesión. Los registros pendientes siguen guardados.' });
   }
 
   /**
@@ -339,18 +339,36 @@
   }
 
   function confirmar({ titulo, texto, si, no = 'Cancelar', tono = 'exito', alConfirmar }) {
-    modalEl.innerHTML = '<div class="dialogo" role="alertdialog" aria-modal="true" aria-labelledby="modal-titulo">'
-      + '<h2 id="modal-titulo">' + esc(titulo) + '</h2><p>' + esc(texto) + '</p>'
+    const focoAnterior = document.activeElement;
+    modalEl.innerHTML = '<div class="dialogo" role="alertdialog" aria-modal="true" aria-labelledby="modal-titulo" aria-describedby="modal-texto">'
+      + '<h2 id="modal-titulo">' + esc(titulo) + '</h2><p id="modal-texto">' + esc(texto) + '</p>'
       + '<div class="acciones"><button type="button" class="boton" data-modal="no">' + esc(no) + '</button>'
       + '<button type="button" class="boton ' + tono + '" data-modal="si">' + esc(si) + '</button></div></div>';
+    const cancelar = modalEl.querySelector('[data-modal="no"]');
+    const aceptar = modalEl.querySelector('[data-modal="si"]');
+    const cerrar = () => {
+      modalEl.hidden = true;
+      modalEl.innerHTML = '';
+      app.inert = false;
+      focoAnterior?.focus();
+    };
     modalEl.hidden = false;
-    modalEl.querySelector('[data-modal="si"]').focus();
+    cancelar.focus();
+    app.inert = true;
     modalEl.onclick = (evento) => {
       const boton = evento.target.closest('[data-modal]');
       if (!boton && evento.target !== modalEl) return;
-      modalEl.hidden = true;
-      modalEl.innerHTML = '';
-      if (boton && boton.dataset.modal === 'si') alConfirmar();
+      cerrar();
+      if (boton === aceptar) alConfirmar();
+    };
+    modalEl.onkeydown = (evento) => {
+      if (evento.key === 'Escape') {
+        evento.preventDefault();
+        cerrar();
+      } else if (evento.key === 'Tab') {
+        evento.preventDefault();
+        (document.activeElement === cancelar ? aceptar : cancelar).focus();
+      }
     };
   }
 
@@ -471,7 +489,8 @@
         + (error ? '<div class="alerta roja">' + esc(error) + '</div>' : '')
         + '<form data-envio="ingreso">'
         + '<label for="email">Correo</label><input id="email" name="email" type="email" class="entrada" value="' + esc(email) + '" required autocomplete="username" autocapitalize="off">'
-        + '<label for="password">Contraseña</label><input id="password" name="password" type="password" class="entrada" autocomplete="current-password"' + (organizaciones ? ' placeholder="Ya ingresada"' : ' required') + '>'
+        + '<label for="password">Contraseña</label><div class="campo-contrasena"><input id="password" name="password" type="password" class="entrada" autocomplete="current-password"' + (organizaciones ? ' placeholder="Ya ingresada"' : ' required') + '>'
+        + '<button type="button" class="ver-contrasena" data-accion="ver-contrasena" aria-controls="password" aria-label="Mostrar contraseña">Mostrar</button></div>'
         + (organizaciones
           ? '<label for="org">Organización</label><select id="org" name="organizacion_id" class="entrada">'
             + organizaciones.map((o) => '<option value="' + o.id + '">' + esc(o.nombre) + ' — ' + esc(o.rol) + '</option>').join('') + '</select>'
@@ -493,7 +512,7 @@
       return '<main class="pantalla inicio">'
         + '<section class="saludo"><p>' + saludo + ',</p><h1>' + esc(u.nombre.split(' ')[0]) + '</h1>'
         + '<span class="rol">' + esc(u.rol_nombre) + '</span></section>'
-        + (!catalogo ? '<div class="alerta roja">Faltan los datos del campo. Conectate a internet una vez para descargarlos.</div>' : '')
+        + (!catalogo ? '<div class="alerta roja">Faltan los datos del campo. Conéctate a internet una vez para descargarlos.</div>' : '')
         + '<h2>¿Qué vas a registrar?</h2>'
         + '<div class="tareas">' + tareas.map(([tipo, o]) => '<button type="button" class="tarea tarea-' + tipo.toLowerCase() + '" data-accion="empezar" data-tipo="' + tipo + '">'
           + '<span class="icono">' + o.icono + '</span>'
@@ -515,13 +534,13 @@
 
     identificar() {
       const { tipo, lista = [] } = estado.ctx;
-      const pregunta = { PARTO: '¿Qué vaca parió?', TRASLADO: 'Leé los animales a mover', SALIDA: 'Leé los animales que salen del predio' }[tipo] || '¿Qué animal?';
+      const pregunta = { PARTO: '¿Qué vaca parió?', TRASLADO: 'Identifica los animales que se trasladarán', SALIDA: 'Identifica los animales que saldrán del predio' }[tipo] || '¿Qué animal?';
       const salida = tipo === 'SALIDA';
       return '<main class="pantalla">'
         + '<form data-envio="identificar" autocomplete="off">'
         + '<label for="ident">' + pregunta + '</label>'
         + '<input id="ident" name="ident" class="entrada-grande" data-buscar autofocus autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="search" placeholder="DIIO, EID o interno">'
-        + '<p class="nota">Con lector de chip (EID) el número entra solo al acercarlo.</p>'
+        + '<p class="nota">Si usas un lector de chip (EID), la identificación se registra automáticamente al escanearla.</p>'
         + '</form>'
         + '<div id="resultados" class="resultados" aria-live="polite"></div>'
         + (tipo === 'TRASLADO' || salida
@@ -605,7 +624,7 @@
       const { animal } = estado.ctx;
       return '<main class="pantalla">' + tarjetaAnimal(animal)
         + '<form data-envio="nota" autocomplete="off">'
-        + '<label for="texto">¿Qué le pasó?</label>'
+        + '<label for="texto">Observación</label>'
         + '<textarea id="texto" name="texto" class="entrada" rows="4" maxlength="500" autofocus placeholder="Ej: mastitis en el cuarto trasero izquierdo"></textarea>'
         + '<div class="chips">' + FRASES.map((frase) => '<button type="button" class="chip" data-accion="frase" data-valor="' + esc(frase) + '">' + frase + '</button>').join('') + '</div>'
         + '<button class="boton principal" type="submit">Guardar nota</button>'
@@ -669,7 +688,7 @@
           const entran = animales.filter((a) => a.corral_id !== c.id).length;
           const libres = c.capacidad - c.ocupacion;
           const cabe = entran > 0 && entran <= libres;
-          const detalle = entran === 0 ? 'ya están acá' : libres <= 0 ? 'completo' : libres < entran ? 'solo entran ' + libres : 'quedan ' + fmt(libres) + ' plazas';
+          const detalle = entran === 0 ? 'ya están aquí' : libres <= 0 ? 'completo' : libres < entran ? 'solo entran ' + libres : 'quedan ' + fmt(libres) + ' plazas';
           return '<button type="button" class="baldosa" data-accion="mover" data-id="' + c.id + '"' + (cabe ? '' : ' disabled') + '>'
             + '<strong>' + esc(c.nombre) + '</strong><span>' + detalle + '</span></button>';
         }).join('') + '</div></main>';
@@ -704,12 +723,12 @@
       const lista = porValidar();
       return '<main class="pantalla">'
         + (vigente
-          ? '<p class="nota">Validás como MVA N° ' + esc(mva.numero) + ' · RUT ' + esc(mva.rut)
+          ? '<p class="nota">Registro MVA N° ' + esc(mva.numero) + ' · RUT ' + esc(mva.rut)
             + '. Registro vigente hasta el ' + fechaCorta(mva.vigente_hasta) + '.</p>'
           : '<div class="alerta roja">' + (mva
-            ? 'Tu registro MVA venció el ' + fechaCorta(mva.vigente_hasta) + '. Pedile al administrador que lo actualice.'
-            : 'No tenés un registro MVA cargado en esta organización. Lo carga el administrador en la web, en Usuarios.') + '</div>')
-        + '<p class="nota">Los tratamientos cargados en el teléfono aparecen acá después de sincronizar. '
+            ? 'Tu registro MVA venció el ' + fechaCorta(mva.vigente_hasta) + '. Solicítale al administrador que lo actualice.'
+            : 'Tu cuenta no tiene un registro MVA en esta organización. Solicita a un administrador que lo ingrese desde «Usuarios».') + '</div>')
+        + '<p class="nota">Los tratamientos registrados en el teléfono aparecen en esta sección después de sincronizar. '
         + 'Las validaciones se guardan aunque no haya señal.</p>'
         + ((estado.catalogo.por_validar_total || 0) > (estado.catalogo.por_validar || []).length
           ? '<div class="alerta">Se muestran los ' + fmt(estado.catalogo.por_validar.length) + ' más recientes de '
@@ -852,13 +871,21 @@
   }
 
   const ACCIONES = {
+    'ver-contrasena': (boton) => {
+      const campo = boton.form.elements.password;
+      const mostrar = campo.type === 'password';
+      campo.type = mostrar ? 'text' : 'password';
+      const accion = mostrar ? 'Ocultar' : 'Mostrar';
+      boton.textContent = accion;
+      boton.setAttribute('aria-label', accion + ' contraseña');
+    },
     inicio: () => mostrar('inicio'),
     pendientes: () => mostrar('pendientes'),
     sincronizar: () => sincronizar(true),
     salir: () => cerrarSesion(),
 
     empezar: (el) => {
-      if (!estado.catalogo) return aviso('Faltan los datos del campo: conectate y sincronizá.', 'error');
+      if (!estado.catalogo) return aviso('Faltan los datos del campo: conéctate y sincroniza.', 'error');
       const tipo = el.dataset.tipo;
       if (tipo === 'ENTREGA') return mostrar('alimentacion', {});
       if (tipo === 'ANIMAL') return mostrar('alta', {});
@@ -1004,11 +1031,11 @@
       const encontrados = buscarAnimales(form.ident.value, filtroIdentificacion());
       if (encontrados.length === 1) return elegirAnimal(encontrados[0].id);
       if (!encontrados.length) {
-        aviso('No está en los datos del teléfono. Si es un animal nuevo, sincronizá.', 'error');
+        aviso('No está en los datos del teléfono. Si es un animal nuevo, sincroniza.', 'error');
         form.ident.select();
         return;
       }
-      aviso('Hay varios parecidos: tocá el correcto.', 'error');
+      aviso('Hay varias coincidencias. Selecciona el animal correcto.', 'error');
     },
 
     pesaje(form) {
@@ -1036,7 +1063,7 @@
       if (alerta) {
         return confirmar({
           titulo: '⚠ Peso fuera de lo normal',
-          texto: alerta + ' Revisá la balanza y la caravana.',
+          texto: alerta + ' Revisa la balanza y la caravana.',
           si: 'El peso es correcto',
           no: 'Corregir',
           tono: 'ambar',
@@ -1054,7 +1081,7 @@
       if (eleccion === 'ABORTO') {
         return confirmar({
           titulo: 'Registrar aborto',
-          texto: '¿Confirmás el aborto de ' + nombreAnimal(animal) + '? Queda en su historial y cuenta para la alerta de descarte.',
+          texto: '¿Confirmas el aborto de ' + nombreAnimal(animal) + '? Queda en su historial y cuenta para la alerta de descarte.',
           si: 'Sí, fue aborto',
           tono: 'peligro',
           alConfirmar: () => guardarParto(animal, 'ABORTO', {}),
@@ -1062,7 +1089,7 @@
       }
 
       const peso = numeroDe(form.peso.value);
-      if (!sexo) return aviso('Marcá si el ternero es hembra o macho.', 'error');
+      if (!sexo) return aviso('Selecciona si el ternero es hembra o macho.', 'error');
       if (!(peso >= 10 && peso <= 90)) return aviso('El peso al nacer va entre 10 y 90 kg.', 'error');
       guardarParto(animal, 'VIVO', { sexo, peso_nacimiento: peso, ternero_debil: eleccion === 'DEBIL' });
     },
@@ -1078,7 +1105,7 @@
     nota(form) {
       const { animal } = estado.ctx;
       const texto = form.texto.value.trim();
-      if (texto === '') return aviso('Escribí qué le pasó al animal.', 'error');
+      if (texto === '') return aviso('Describe la observación sobre el animal.', 'error');
       registrar('NOTA', { animal_id: animal.id, fecha: hoy(), texto }, nombreAnimal(animal) + ' · ' + texto)
         .then(() => mostrar('identificar', { tipo: 'NOTA' }));
     },
@@ -1088,8 +1115,8 @@
       const identificacion = form.diio.value.trim().toUpperCase();
       const peso = numeroDe(form.peso.value);
       if (identificacion === '') return aviso('Falta el DIIO o el número interno.', 'error');
-      if (!sexo) return aviso('Marcá el sexo.', 'error');
-      if (!categoria) return aviso('Marcá la categoría.', 'error');
+      if (!sexo) return aviso('Selecciona el sexo.', 'error');
+      if (!categoria) return aviso('Selecciona la categoría.', 'error');
       if (!(peso >= 10 && peso <= 1500)) return aviso('El peso va entre 10 y 1.500 kg.', 'error');
 
       const guardar = (campo) => {
@@ -1128,7 +1155,7 @@
       const { animal, corral, tipo_tratamiento = 'CURATIVO', via = 'INTRAMUSCULAR' } = estado.ctx;
       const producto = estado.catalogo.productos.find((p) => String(p.id) === String(estado.ctx.producto_id));
       const dosis = numeroDe(form.dosis.value);
-      if (!producto) return aviso('Elegí el producto.', 'error');
+      if (!producto) return aviso('Selecciona el producto.', 'error');
       if (!(dosis > 0)) return aviso('Falta la dosis.', 'error');
 
       const tratados = animal ? [animal] : estado.catalogo.animales.filter((a) => a.corral_id === corral.id);
@@ -1163,8 +1190,8 @@
       const corral = animal ? null : corralPorId(Number(estado.ctx.corral_id));
       const racion = estado.catalogo.raciones.find((r) => String(r.id) === String(estado.ctx.racion_id));
       const cantidad = numeroDe(form.cantidad.value);
-      if (!animal && !corral) return aviso('Elegí el corral.', 'error');
-      if (!racion) return aviso('Elegí la ración.', 'error');
+      if (!animal && !corral) return aviso('Selecciona el corral.', 'error');
+      if (!racion) return aviso('Selecciona la ración.', 'error');
       if (!(cantidad > 0)) return aviso('Falta la cantidad.', 'error');
 
       const datos = { racion_id: racion.id, fecha: hoy(), cantidad, unidad, base, numero_entrega: Number(numero_entrega) };

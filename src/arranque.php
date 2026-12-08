@@ -118,7 +118,7 @@ function problema_formato_diio($formato)
     }
     if (@preg_match($formato, '') === false) {
         return 'El «formato_diio» de config.php no es una expresión regular válida. '
-            . 'Corregilo, o dejalo vacío para no revisar el formato del DIIO.';
+            . 'Corrígelo, o déjalo vacío para no revisar el formato del DIIO.';
     }
     if (preg_match('#^/.*/[imsu]*$#s', $formato) !== 1) {
         return 'El «formato_diio» de config.php tiene que ir entre barras, como \'/^\\d{9}$/\': '
@@ -166,11 +166,11 @@ function requisitos_pendientes()
             $pendientes[] = 'Falta la extensión pdo_mysql. En cPanel: «Select PHP Version» → Extensions → marcar pdo_mysql.';
         }
         if ($bd['nombre'] === '' || $bd['usuario'] === '' || strpos($bd['nombre'], 'TU_USUARIO') !== false) {
-            $pendientes[] = 'Faltan los datos de la base MySQL. En cPanel, «Bases de datos MySQL»: creá una base y un usuario, '
-                . 'agregá el usuario a la base con todos los privilegios, y completá nombre, usuario y clave en config.php.';
+            $pendientes[] = 'Faltan los datos de la base MySQL. En cPanel, «Bases de datos MySQL»: crea una base y un usuario, '
+                . 'agrega el usuario a la base con todos los privilegios, y completa nombre, usuario y clave en config.php.';
         }
     } else {
-        $pendientes[] = 'Motor de base de datos desconocido. Usá mysql, sqlite o pgsql.';
+        $pendientes[] = 'Motor de base de datos desconocido. Usa mysql, sqlite o pgsql.';
     }
 
     return $pendientes;
@@ -190,7 +190,7 @@ function mostrar_aviso_servidor(array $mensajes, $titulo = 'Falta configurar el 
         . 'background:#0f2417;font-family:system-ui,sans-serif;color:#16201a">'
         . '<div style="background:#fff;border-radius:16px;padding:32px;max-width:560px;box-shadow:0 20px 60px rgba(0,0,0,.35)">'
         . '<h1 style="margin:0 0 6px;font-size:20px">' . htmlspecialchars($titulo, ENT_QUOTES, 'UTF-8') . '</h1>'
-        . '<p style="margin:0 0 18px;color:#5a6b60">Gestión ganadera no puede arrancar todavía:</p><ul style="padding-left:20px;line-height:1.6">';
+        . '<p style="margin:0 0 18px;color:#5a6b60">Gestión ganadera requiere completar la configuración:</p><ul style="padding-left:20px;line-height:1.6">';
     foreach ($mensajes as $mensaje) {
         echo '<li style="margin-bottom:10px">' . htmlspecialchars($mensaje, ENT_QUOTES, 'UTF-8') . '</li>';
     }

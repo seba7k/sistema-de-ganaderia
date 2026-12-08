@@ -63,7 +63,7 @@ function op_salida(int $org, int $usuario_id, array $d): array
 
     $tipo = strtoupper(dato_texto($d, 'tipo'));
     if (!isset(TIPOS_SALIDA[$tipo])) {
-        $errores['tipo'] = 'Elegí si es venta, faena o traslado.';
+        $errores['tipo'] = 'Selecciona si es venta, faena o traslado.';
     }
 
     $fecha = validar_fecha($d, 'fecha', 'La fecha', $errores);
@@ -75,7 +75,7 @@ function op_salida(int $org, int $usuario_id, array $d): array
     $animales = [];
     $identificaciones = lista_identificaciones($d['identificaciones'] ?? '');
     if ($identificaciones === []) {
-        $errores['identificaciones'] = 'Indicá los DIIO de los animales que salen.';
+        $errores['identificaciones'] = 'Indica los DIIO de los animales que salen.';
     } else {
         $no_encontrados = [];
         foreach ($identificaciones as $identificacion) {
@@ -96,7 +96,7 @@ function op_salida(int $org, int $usuario_id, array $d): array
     $sin_diio = array_filter($animales, static fn (array $a): bool => trim((string) ($a['caravana_visual'] ?? '')) === '');
     if ($sin_diio !== [] && !isset($errores['identificaciones'])) {
         $errores['identificaciones'] = 'Estos animales no tienen DIIO y no pueden salir del predio sin él: '
-            . implode(', ', array_map('nombre_animal', $sin_diio)) . '. Cargale la caravana oficial antes.';
+            . implode(', ', array_map('nombre_animal', $sin_diio)) . '. Registra el DIIO oficial de cada animal antes de continuar.';
     }
 
     // Un FMA tiene un solo predio de origen.
@@ -107,7 +107,7 @@ function op_salida(int $org, int $usuario_id, array $d): array
     } elseif (count($predios) === 1) {
         $origen = fila('SELECT * FROM establecimientos WHERE organizacion_id = ? AND id = ?', [$org, $predios[0]]);
         if ($origen !== null && trim((string) $origen['rup']) === '') {
-            $errores['identificaciones'] = 'El predio ' . $origen['nombre'] . ' no tiene RUP cargado. Cargalo en Predios antes de registrar salidas.';
+            $errores['identificaciones'] = 'El predio ' . $origen['nombre'] . ' no tiene un RUP registrado. Regístralo en Predios antes de registrar salidas.';
         }
     }
 
@@ -117,7 +117,7 @@ function op_salida(int $org, int $usuario_id, array $d): array
         if ($bloqueos !== []) {
             $errores['identificaciones'] = (count($bloqueos) === 1 ? 'Bloqueado' : 'Bloqueados')
                 . ' por período de resguardo de medicamentos: ' . implode('; ', $bloqueos)
-                . '. Sacalos de la lista o esperá a que se cumpla el plazo.';
+                . '. Retíralos de la lista o espera a que se cumpla el plazo.';
         }
     }
 
@@ -133,7 +133,7 @@ function op_salida(int $org, int $usuario_id, array $d): array
     } else {
         $destino_propio = fila('SELECT * FROM establecimientos WHERE organizacion_id = ? AND rup = ?', [$org, $destino_rup]);
         if ($destino_propio !== null && $tipo !== 'TRASLADO' && isset(TIPOS_SALIDA[$tipo])) {
-            $errores['destino_rup'] = 'Ese RUP es de tu predio ' . $destino_propio['nombre'] . ': registralo como traslado.';
+            $errores['destino_rup'] = 'Ese RUP es de tu predio ' . $destino_propio['nombre'] . ': regístralo como traslado.';
         }
     }
 
@@ -211,7 +211,7 @@ function op_salida(int $org, int $usuario_id, array $d): array
            resultado económico del lote incluye esta venta. */
         foreach ($por_lote as $lote_id => $cabezas) {
             consultar(
-                // $cabezas es un entero contado acá: va en el SQL porque la expresión se repite.
+                // $cabezas es un entero contado aquí: va en el SQL porque la expresión se repite.
                 'UPDATE lotes SET cabezas_actuales = ' . sql_no_negativo('cabezas_actuales - ' . (int) $cabezas) . ' WHERE id = ? AND organizacion_id = ?',
                 [$lote_id, $org],
             );
@@ -256,7 +256,7 @@ function op_salida(int $org, int $usuario_id, array $d): array
         'mensaje' => TIPOS_SALIDA[$tipo] . ' registrada: ' . ($cantidad === 1 ? nombre_animal(array_values($animales)[0]) : numero($cantidad) . ' animales')
             . ' a RUP ' . $destino_rup
             . ($destino_propio !== null ? ' (' . $destino_propio['nombre'] . ', siguen activos allá)' : '')
-            . '. Ya podés descargar el borrador del FMA y la planilla para SIPEC.',
+            . '. Ya puedes descargar el borrador del FMA y la planilla para SIPEC.',
     ];
 }
 
@@ -278,7 +278,7 @@ function salida_completa(int $org, int $id): ?array
     if ($salida === null) {
         return null;
     }
-    // El nombre se arma acá: concatenar en SQL se escribe distinto en MySQL y SQLite.
+    // El nombre se arma aquí: concatenar en SQL se escribe distinto en MySQL y SQLite.
     $salida['responsable'] = trim(($salida['responsable_nombre'] ?? '') . ' ' . ($salida['responsable_apellido'] ?? ''));
     $salida['animales'] = filas(
         'SELECT d.diio, a.eid, a.sexo, a.categoria, a.raza, a.fecha_nacimiento, a.peso_actual_kg

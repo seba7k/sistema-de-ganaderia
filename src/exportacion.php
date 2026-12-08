@@ -8,7 +8,7 @@ require_once __DIR__ . '/operaciones.php';
  *
  * Exportar todo sirve poco: lo que se pide es «los terneros nacidos este mes»,
  * «las vacas del corral 3» o «los novillos que ya pueden venderse». Cada
- * listado declara qué filtros acepta; los filtros se arman acá como SQL con
+ * listado declara qué filtros acepta; los filtros se arman aquí como SQL con
  * parámetros, y la misma consulta sirve para la vista previa, la planilla CSV,
  * el Excel y el PDF. Así lo que se ve antes de descargar es lo que se descarga.
  *

@@ -25,7 +25,7 @@ require_once __DIR__ . '/salidas.php';
  * errores por campo. Si todo está bien, guarda en una transacción y devuelve un
  * mensaje para mostrar.
  *
- * El permiso NO se revisa acá: lo verifica cada puerta antes de llamar, porque
+ * El permiso NO se revisa aquí: lo verifica cada puerta antes de llamar, porque
  * cada una identifica a la persona de otra forma (sesión o token).
  */
 
@@ -193,7 +193,7 @@ function buscar_animal(
 function mensaje_formato_diio(): string
 {
     return 'Ese DIIO no tiene el formato de las caravanas oficiales configurado para este sistema. '
-        . 'Revisalo contra la caravana; si es un número propio del campo, cargalo como número interno.';
+        . 'Verifica la identificación en la caravana. Si corresponde a un código del predio, regístralo como número interno.';
 }
 
 function nombre_animal(array $animal): string
@@ -305,7 +305,7 @@ function op_anular(int $org, int $usuario_id, array $d): array
         $errores['registro_id'] = 'Falta indicar qué registro se anula.';
     }
     if ($motivo === '') {
-        $errores['motivo'] = 'Escribí por qué se anula: queda en la bitácora.';
+        $errores['motivo'] = 'Escribe por qué se anula: queda en la bitácora.';
     } elseif (mb_strlen($motivo) > 255) {
         $errores['motivo'] = 'El motivo no puede pasar de 255 caracteres.';
     }
@@ -343,7 +343,7 @@ function op_anular(int $org, int $usuario_id, array $d): array
         );
         if ($actualizada->rowCount() !== 1) {
             throw new ErrorOperacion(['registro_id' => $condicion !== ''
-                ? 'Ese registro ya estaba anulado, o lo acaban de validar: volvé a cargar la página.'
+                ? 'Ese registro ya estaba anulado, o lo acaban de validar: vuelve a cargar la página.'
                 : 'Ese registro ya estaba anulado.']);
         }
 
@@ -600,7 +600,7 @@ function guardar_alta_animal(int $org, int $usuario_id, array $d): array
     $eid = str_replace(' ', '', dato_texto($d, 'eid'));
 
     if ($caravana === '' && $interno === '') {
-        $errores['caravana_visual'] = 'Poné al menos el DIIO o el número interno.';
+        $errores['caravana_visual'] = 'Ingresa al menos el DIIO o el número interno.';
     }
     if ($eid !== '' && preg_match('/^\d{15}$/', $eid) !== 1) {
         $errores['eid'] = 'El EID del chip tiene 15 dígitos.';
@@ -787,7 +787,7 @@ function op_pesada(int $org, int $usuario_id, array $d): array
 
     if ($variacion !== null && !dato_si($d, 'confirmar')) {
         throw new ErrorOperacion(
-            ['peso_kg' => $variacion['mensaje'] . ' Revisá el número y la identificación; si el peso es correcto, confirmalo.'],
+            ['peso_kg' => $variacion['mensaje'] . ' Revisa el número y la identificación; si el peso es correcto, confírmalo.'],
             true,
         );
     }
@@ -876,7 +876,7 @@ function op_parto(int $org, int $usuario_id, array $d): array
 
     $resultado = dato_texto($d, 'resultado');
     if (!in_array($resultado, RESULTADOS_PARTO, true)) {
-        $errores['resultado'] = 'Indicá cómo terminó el parto.';
+        $errores['resultado'] = 'Indica cómo terminó el parto.';
     }
     $dificultad = dato_texto($d, 'dificultad') !== '' ? dato_texto($d, 'dificultad') : 'NORMAL';
     if (!in_array($dificultad, ['NORMAL', 'DISTOCIA', 'CESAREA'], true)) {
@@ -1042,7 +1042,7 @@ function op_nota(int $org, int $usuario_id, array $d): array
 
     $texto = dato_texto($d, 'texto');
     if ($texto === '') {
-        $errores['texto'] = 'Escribí qué le pasó al animal.';
+        $errores['texto'] = 'Describe la observación sobre el animal.';
     } elseif (mb_strlen($texto) > LARGO_MAXIMO_NOTA) {
         $errores['texto'] = 'La nota no puede pasar de ' . LARGO_MAXIMO_NOTA . ' caracteres.';
     }
@@ -1078,7 +1078,7 @@ function op_tratamiento(int $org, int $usuario_id, array $d): array
         [$org, dato_entero($d, 'insumo_id') ?? 0],
     );
     if ($insumo === null) {
-        $errores['insumo_id'] = 'Elegí un producto veterinario del catálogo.';
+        $errores['insumo_id'] = 'Selecciona un producto veterinario del catálogo.';
     }
 
     $fecha = validar_fecha($d, 'fecha', 'La fecha', $errores);
@@ -1115,7 +1115,7 @@ function op_tratamiento(int $org, int $usuario_id, array $d): array
         }
         $lote_id = lote_predominante($org, $corral_id);
     } else {
-        $errores['corral_id'] = 'Elegí un corral o identificá el animal.';
+        $errores['corral_id'] = 'Selecciona un corral o identifica el animal.';
     }
 
     $total = ($dosis ?? 0) * count($destinatarios);
@@ -1314,7 +1314,7 @@ function op_validar_tratamiento(int $org, int $usuario_id, array $d): array
     $mva = membresia_mva($org, $usuario_id);
     if (!mva_vigente($mva, hoy())) {
         throw new ErrorOperacion(['tratamiento_id' => $mva !== null && $mva['mva_numero'] !== null
-            ? 'Tu registro MVA venció el ' . fecha_corta($mva['mva_vigente_hasta']) . '. Pedile al administrador que actualice la vigencia.'
+            ? 'Tu registro MVA venció el ' . fecha_corta($mva['mva_vigente_hasta']) . '. Solicítale al administrador que actualice la vigencia.'
             : 'Para validar hace falta tener cargado un registro MVA vigente. Lo carga el administrador en Usuarios.']);
     }
 
@@ -1450,7 +1450,7 @@ function guardar_predio(int $org, int $usuario_id, array $d, ?int $predio_id): a
         );
         return [
             'id' => ultimo_id(),
-            'mensaje' => 'Predio «' . $datos['nombre'] . '» creado. Elegilo arriba para empezar a cargarle animales.',
+            'mensaje' => 'Predio «' . $datos['nombre'] . '» creado. Selecciona el predio para registrar animales.',
         ];
     }
 
@@ -1497,7 +1497,7 @@ function op_guardar_mva(int $org, int $usuario_id, array $d): array
         throw new ErrorOperacion(['usuario_id' => 'Esa persona no trabaja en esta organización.']);
     }
     if ($persona_id === $usuario_id) {
-        throw new ErrorOperacion(['usuario_id' => 'No podés cargar tu propio registro MVA: pedíselo a otro administrador.']);
+        throw new ErrorOperacion(['usuario_id' => 'No puedes cargar tu propio registro MVA: solicítaselo a otro administrador.']);
     }
     $nombre = $miembro['nombre'] . ' ' . $miembro['apellido'];
 
@@ -1512,15 +1512,15 @@ function op_guardar_mva(int $org, int $usuario_id, array $d): array
         $errores = [];
         $rut = normalizar_rut(dato_texto($d, 'mva_rut'));
         if ($rut === null) {
-            $errores['mva_rut'] = 'El RUT no es válido: revisá el dígito verificador.';
+            $errores['mva_rut'] = 'El RUT no es válido: revisa el dígito verificador.';
         }
         $numero = dato_texto($d, 'mva_numero');
         if ($numero === '' || mb_strlen($numero) > 30) {
-            $errores['mva_numero'] = 'Escribí el número de registro MVA (hasta 30 caracteres).';
+            $errores['mva_numero'] = 'Escribe el número de registro MVA (hasta 30 caracteres).';
         }
         $vigencia = dato_texto($d, 'mva_vigente_hasta');
         if (!fecha_valida($vigencia)) {
-            $errores['mva_vigente_hasta'] = 'Indicá hasta qué fecha está vigente el registro.';
+            $errores['mva_vigente_hasta'] = 'Indica hasta qué fecha está vigente el registro.';
         }
         if ($errores !== []) {
             throw new ErrorOperacion($errores);
@@ -1556,7 +1556,7 @@ function op_entrega(int $org, int $usuario_id, array $d): array
 
     $racion = fila('SELECT * FROM raciones WHERE organizacion_id = ? AND id = ?', [$org, dato_entero($d, 'racion_id') ?? 0]);
     if ($racion === null) {
-        $errores['racion_id'] = 'Elegí una ración.';
+        $errores['racion_id'] = 'Selecciona una ración.';
     }
 
     /* Destino: un corral completo (feedlot) o un animal puntual (cría). */
@@ -1570,7 +1570,7 @@ function op_entrega(int $org, int $usuario_id, array $d): array
             $errores['corral_id'] = 'Ese corral no existe.';
         }
     } else {
-        $errores['corral_id'] = 'Elegí un corral o identificá el animal.';
+        $errores['corral_id'] = 'Selecciona un corral o identifica el animal.';
     }
 
     $fecha = validar_fecha($d, 'fecha', 'La fecha', $errores);
@@ -1584,7 +1584,7 @@ function op_entrega(int $org, int $usuario_id, array $d): array
         $errores['unidad'] = 'La unidad tiene que ser kilos o toneladas.';
     }
     if (!in_array($base, ['TAL_CUAL', 'MATERIA_SECA'], true)) {
-        $errores['base'] = 'Indicá si la cantidad es tal cual o materia seca.';
+        $errores['base'] = 'Indica si la cantidad es tal cual o materia seca.';
     }
 
     $numero_entrega = dato_entero($d, 'numero_entrega') ?? 1;
@@ -1621,7 +1621,7 @@ function op_entrega(int $org, int $usuario_id, array $d): array
             }
         }
         if ($faltantes !== []) {
-            $errores[$campo_cantidad] = 'No alcanza la bodega: ' . implode(', ', $faltantes) . '. Registrá la compra antes.';
+            $errores[$campo_cantidad] = 'Stock insuficiente: ' . implode(', ', $faltantes) . '. Registra la compra antes.';
         }
     }
 
@@ -1720,7 +1720,7 @@ function guardar_traslado(int $org, int $usuario_id, array $d): array
 
     $destino = fila('SELECT * FROM corrales WHERE organizacion_id = ? AND id = ?', [$org, dato_entero($d, 'destino_id') ?? 0]);
     if ($destino === null) {
-        $errores['destino_id'] = 'Elegí el corral de destino.';
+        $errores['destino_id'] = 'Selecciona el corral de destino.';
     }
     if ($origen_corral = dato_entero($d, 'origen_id')) {
         // El corral de origen también tiene que ser de la organización: se guarda
@@ -1765,7 +1765,7 @@ function guardar_traslado(int $org, int $usuario_id, array $d): array
             $errores['origen_id'] = 'Ese corral no tiene animales activos.';
         }
     } else {
-        $errores['origen_id'] = 'Elegí un corral de origen o indicá qué animales mover.';
+        $errores['origen_id'] = 'Selecciona un corral de origen o indica qué animales mover.';
     }
 
     /* La capacidad del destino es un límite: un corral sobrepoblado deja

@@ -216,7 +216,7 @@ foreach (filas(
     }
 }
 
-$lotes_opciones = ['' => 'Elegí el lote'];
+$lotes_opciones = ['' => 'Selecciona el lote'];
 foreach ($lotes as $lote_opcion) {
     if ($lote_opcion['estado'] !== 'CERRADO') {
         $bloqueadas = $bloqueados_por_lote[(int) $lote_opcion['id']] ?? 0;
@@ -260,7 +260,7 @@ echo cerrar_alta();
   <header>
     <div>
       <h2>Resumen</h2>
-      <div class="sub">Un lote por fila. Tocá «Ver detalle» para abrir sus números.</div>
+      <div class="sub">Selecciona «Ver detalle» para consultar los indicadores del lote.</div>
     </div>
   </header>
   <div class="tabla-scroll">

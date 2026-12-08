@@ -42,13 +42,13 @@ $datos = datos_personales_de($yo);
 $persona = $datos['persona'];
 $errores = errores_formulario();
 
-abrir_pagina('Mis datos y privacidad', 'Qué datos tuyos guarda el sistema y cómo ejercer tus derechos (Ley 21.719)', '/mis-datos', ['Mis datos']);
+abrir_pagina('Mis datos y privacidad', 'Datos personales registrados y ejercicio de tus derechos (Ley 21.719)', '/mis-datos', ['Mis datos']);
 
-echo ayuda_pantalla('¿Qué puedo hacer acá?', [
-    'Ver y descargar' => 'Abajo están tus datos. «Descargar mis datos» te da un archivo con todo lo que el sistema guarda de vos: es el derecho de acceso y de portabilidad.',
-    'Pedir algo' => 'Para corregir un dato, pedir que se borren, oponerte a un uso o pedir que se bloqueen mientras se revisa, hacé una solicitud. El responsable tiene ' . (int) config_privacidad()['dias_respuesta'] . ' días corridos para responder.',
+echo ayuda_pantalla('¿Cómo puedo ejercer mis derechos?', [
+    'Ver y descargar' => 'En esta sección puedes consultar tus datos personales y obtener una copia mediante el botón «Descargar mis datos».',
+    'Presentar una solicitud' => 'Puedes presentar una solicitud para rectificar o suprimir tus datos, oponerte a su uso o pedir su bloqueo mientras se revisa un reclamo. El responsable tiene ' . (int) config_privacidad()['dias_respuesta'] . ' días corridos para responder.',
     'Supresión' => 'Si se acepta, tu cuenta se anonimiza. Los registros sanitarios y de movimientos que exige el SAG se conservan, pero sin tu nombre.',
-    'Reclamo' => 'Si no te responden o no estás de acuerdo, podés reclamar ante la Agencia de Protección de Datos Personales.',
+    'Reclamo' => 'Si no te responden o no estás de acuerdo, puedes reclamar ante la Agencia de Protección de Datos Personales.',
 ]);
 ?>
 
@@ -57,7 +57,7 @@ echo ayuda_pantalla('¿Qué puedo hacer acá?', [
     <header>
       <div>
         <h2>Tus datos</h2>
-        <div class="sub">Lo que el sistema guarda de vos</div>
+        <div class="sub">Datos personales registrados en el sistema</div>
       </div>
       <a class="boton" href="<?= h(url_con('/mis-datos', ['descargar' => '1'])) ?>">Descargar mis datos</a>
     </header>
@@ -89,7 +89,7 @@ echo ayuda_pantalla('¿Qué puedo hacer acá?', [
       </div>
     </header>
     <?= formulario($volver, implode('', [
-        campo('tipo', 'Qué querés pedir', $errores, 'select', '', ['items' => ['' => 'Elegí'] + TIPOS_SOLICITUD, 'obligatorio' => true]),
+        campo('tipo', 'Tipo de solicitud', $errores, 'select', '', ['items' => ['' => 'Selecciona'] + TIPOS_SOLICITUD, 'obligatorio' => true]),
         campo('detalle', 'Detalle', $errores, 'textarea', '', ['placeholder' => 'Ej: mi teléfono correcto es…', 'ayuda' => 'Obligatorio para rectificación y oposición']),
     ]), 'Enviar solicitud') ?>
   </div>

@@ -292,7 +292,7 @@ if (puede('registrar_baja')) {
         GESTION_AVANZADA
             ? campo('causa', 'Causa presunta', $errores, 'text', '', [
                 'placeholder' => 'Ej: timpanismo, neumonía',
-                'ayuda' => 'Si hubo necropsia, anotá el diagnóstico',
+                'ayuda' => 'Si hubo necropsia, anota el diagnóstico',
             ])
             : '',
     ]), 'Registrar baja');
@@ -354,7 +354,7 @@ if (puede('registrar_baja')) {
   <header>
     <div>
       <h2>Animales</h2>
-      <div class="sub"><?= numero($total) ?> activo<?= $total === 1 ? '' : 's' ?><?= $total > 100 ? ' · se muestran los primeros 100' : '' ?> · tocá uno para ver su ficha</div>
+      <div class="sub"><?= numero($total) ?> activo<?= $total === 1 ? '' : 's' ?><?= $total > 100 ? ' · se muestran los primeros 100' : '' ?> · selecciona uno para ver su ficha</div>
     </div>
     <a class="boton suave" href="<?= h(url_con('/exportar', ['tipo' => 'animales'])) ?>">Filtrar y exportar</a>
     <a class="boton suave" href="<?= h(url_con('/exportar', ['tipo' => 'animales', 'formato' => 'pdf'])) ?>">PDF</a>

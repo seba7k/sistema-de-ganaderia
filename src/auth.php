@@ -211,7 +211,7 @@ function verificar_credenciales(
         registrar_bitacora(null, null, 'INGRESO_BLOQUEADO', null, null, $email);
         return [
             'ok' => false,
-            'error' => 'Demasiados intentos fallidos. Esperá ' . $bloqueo . ' minuto(s) y volvé a probar.',
+            'error' => 'Demasiados intentos fallidos. Espera ' . $bloqueo . ' minuto(s) y vuelve a probar.',
         ];
     }
 
@@ -310,7 +310,7 @@ function cerrar_sesion(): void
 /**
  * Usuario de la sesión, o null.
  *
- * Acá se aplica el cierre por inactividad: si pasó más tiempo del configurado
+ * Aquí se aplica el cierre por inactividad: si pasó más tiempo del configurado
  * desde la última petición, la sesión se descarta aunque la cookie siga viva. Se
  * controla en el servidor y no solo con un temporizador en el navegador, porque
  * ese se esquiva cerrando la pestaña o desactivando JavaScript.

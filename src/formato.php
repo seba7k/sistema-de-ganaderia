@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/arranque.php';
 
-/** Escapa para HTML. Todo dato que llega a una vista pasa por acá. */
+/** Escapa para HTML. Todo dato que llega a una vista pasa por aquí. */
 function h(mixed $valor): string
 {
     return htmlspecialchars((string) $valor, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
@@ -116,7 +116,7 @@ function campo_ruta(string $ruta): string
  * Lo que sale de la base viene en el formato de la base: las fechas en
  * año-mes-día y los estados en mayúsculas con guión bajo. Quien abre la planilla
  * o el PDF espera «12/05/2026» y «Macho castrado», así que la traducción se hace
- * acá, una sola vez, para los dos formatos.
+ * aquí, una sola vez, para los dos formatos.
  */
 function valor_exportado(mixed $valor): string
 {

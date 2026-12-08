@@ -7,7 +7,7 @@ require_once __DIR__ . '/formato.php';
  * Generación de PDF sin librerías externas.
  *
  * En un hosting compartido no hay Composer ni forma cómoda de instalar FPDF o
- * similares, así que el archivo se arma acá: un PDF es texto plano con una tabla
+ * similares, así que el archivo se arma aquí: un PDF es texto plano con una tabla
  * de posiciones al final, y para una planilla impresa alcanza con dibujar
  * rectángulos y escribir líneas de texto.
  *
@@ -124,7 +124,7 @@ function pdf_escapar(string $plano): string
    ============================================================ */
 
 /**
- * Una línea de texto. La coordenada Y se mide desde arriba, como se lee, y acá
+ * Una línea de texto. La coordenada Y se mide desde arriba, como se lee, y aquí
  * se da vuelta: el PDF cuenta desde abajo.
  */
 function pdf_texto(float $x, float $y_desde_arriba, string $plano, float $tamano, array $opciones = []): string
@@ -453,7 +453,7 @@ function pdf_tabla_fila(
 /**
  * Arma el PDF de una ficha: bloques que se van apilando y saltan de hoja solos.
  *
- * A diferencia de la planilla, acá no se sabe de antemano cuánto ocupa cada
+ * A diferencia de la planilla, aquí no se sabe de antemano cuánto ocupa cada
  * cosa —una vaca puede tener dos partos o catorce—, así que se lleva un cursor
  * vertical y cada bloque pide el espacio que necesita antes de dibujarse.
  *

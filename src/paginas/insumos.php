@@ -125,7 +125,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ],
         );
 
-        flash('exito', 'Insumo agregado al catálogo: ' . entrada('nombre') . '. Registrá una compra para cargarle stock.');
+        flash('exito', 'Insumo agregado al catálogo: ' . entrada('nombre') . '. Registra una compra para actualizar el stock.');
         redirigir($volver);
     }
 
@@ -165,7 +165,7 @@ abrir_pagina(
 $errores = errores_formulario();
 $fallo = valor_previo('accion');
 
-$insumos_opciones = ['' => 'Elegí el insumo'];
+$insumos_opciones = ['' => 'Selecciona el insumo'];
 foreach ($insumos as $insumo_opcion) {
     $insumos_opciones[(int) $insumo_opcion['id']] = $insumo_opcion['nombre']
         . ' — quedan ' . numero((float) $insumo_opcion['stock_actual'], 1);

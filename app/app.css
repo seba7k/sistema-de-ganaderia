@@ -496,3 +496,23 @@ textarea.entrada {
 .tarea-secado { --c: var(--azul); }
 .tarea-nota { --c: #475569; }
 .tarea-animal { --c: var(--verde-oscuro); }
+
+.campo-contrasena {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+.campo-contrasena input { flex: 1; min-width: 0; }
+.ver-contrasena {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--verde);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.ver-contrasena:hover { text-decoration: underline; }

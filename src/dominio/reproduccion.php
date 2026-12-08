@@ -8,7 +8,7 @@ require_once __DIR__ . '/indicadores.php';
  *
  * Todas las funciones son puras: reciben datos y devuelven resultados, sin tocar
  * la base ni imprimir nada. Los valores de referencia son los del bovino de
- * carne y están acá arriba para poder ajustarlos a la realidad de cada predio.
+ * carne y están aquí arriba para poder ajustarlos a la realidad de cada predio.
  */
 
 /** Gestación bovina. Varía unos días por raza; 283 es el promedio de uso corriente. */

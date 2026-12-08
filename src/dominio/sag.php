@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * Identificadores oficiales del SAG: el RUP del predio y el DIIO del animal.
  *
- * Cálculos puros, sin base de datos. La web y la app pasan por acá, así que un
+ * Cálculos puros, sin base de datos. La web y la app pasan por aquí, así que un
  * RUP o un DIIO se guardan siempre escritos de la misma manera, y la búsqueda
  * por identificación encuentra el animal aunque se haya tipeado con espacios.
  */

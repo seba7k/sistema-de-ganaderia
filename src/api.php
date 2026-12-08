@@ -70,7 +70,7 @@ function exigir_metodo(string $metodo): void
 {
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== $metodo) {
         header('Allow: ' . $metodo);
-        responder(405, ['error' => 'Método no permitido: usá ' . $metodo . '.']);
+        responder(405, ['error' => 'Método no permitido: usa ' . $metodo . '.']);
     }
 }
 
@@ -111,7 +111,7 @@ function identidad_api(): array
         [hash('sha256', $token)],
     );
     if ($quien === null || $quien['expira_en'] < ahora()) {
-        responder(401, ['error' => 'La sesión de la app venció. Volvé a ingresar: lo pendiente sigue guardado en el teléfono.']);
+        responder(401, ['error' => 'Tu sesión en la app venció. Vuelve a iniciar sesión. Los registros pendientes siguen guardados en el teléfono.']);
     }
     if (!rol_puede($quien['rol'], 'usar_app')) {
         responder(403, ['error' => 'Tu rol no tiene acceso a la app de terreno.']);
@@ -185,7 +185,7 @@ function api_sesion(): never
 
     if (isset($resultado['organizaciones'])) {
         responder(409, [
-            'error' => 'Trabajás en más de una organización: elegí con cuál vas a trabajar.',
+            'error' => 'Tu cuenta tiene acceso a más de una organización. Selecciona una para continuar.',
             'organizaciones' => array_map(static fn (array $o): array => [
                 'id' => (int) $o['organizacion_id'], 'nombre' => $o['nombre'], 'rol' => nombre_rol($o['rol']),
             ], $resultado['organizaciones']),

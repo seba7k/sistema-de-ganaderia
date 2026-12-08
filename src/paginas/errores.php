@@ -31,10 +31,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'ruta' => '/errores', 'huella' => 'prueba',
             ], 0);
             flash($enviado ? 'exito' : 'error', $enviado
-                ? 'Aviso de prueba enviado. Revisá ' . implode(', ', array_filter([
+                ? 'Aviso de prueba enviado. Revisa ' . implode(', ', array_filter([
                     $c['correo'] !== '' ? 'el correo' : '', $c['telegram_token'] !== '' ? 'Telegram' : '', $c['webhook'] !== '' ? 'el webhook' : '',
                 ])) . '.'
-                : 'No se pudo enviar por ningún canal. Revisá los datos en config.php y que el hosting permita salir a internet.');
+                : 'No se pudo enviar por ningún canal. Revisa los datos en config.php y que el hosting permita salir a internet.');
         }
     }
     redirigir($volver);
@@ -63,7 +63,7 @@ echo ayuda_pantalla('¿Cómo funcionan los avisos?', [
   <div class="indicador <?= $canales === [] ? 'riesgo' : 'ok' ?>">
     <div class="rotulo">Avisos automáticos</div>
     <div class="cifra" style="font-size: 22px"><?= $canales === [] ? 'Sin configurar' : h(implode(' · ', $canales)) ?></div>
-    <div class="nota"><?= $canales === [] ? 'Agregá un canal en config.php → alertas' : 'un aviso por error y por hora, como máximo' ?></div>
+    <div class="nota"><?= $canales === [] ? 'Agrega un canal en config.php → alertas' : 'un aviso por error y por hora, como máximo' ?></div>
   </div>
   <div class="indicador <?= errores_sin_revisar() > 0 ? 'aviso' : 'ok' ?>">
     <div class="rotulo">Sin revisar · 24 h</div>

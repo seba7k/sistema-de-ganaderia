@@ -89,7 +89,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($es_inseminacion) {
             $pajuela = fila('SELECT * FROM pajuelas WHERE organizacion_id = ? AND id = ?', [$org, entrada_entera('pajuela_id') ?? 0]);
             if ($pajuela === null) {
-                $validacion->agregar('pajuela_id', 'Elegí la pajuela usada.');
+                $validacion->agregar('pajuela_id', 'Selecciona la pajuela usada.');
             } elseif ((int) $pajuela['dosis_disponibles'] < 1) {
                 $validacion->agregar('pajuela_id', 'No quedan dosis de esa pajuela.');
             }
@@ -102,7 +102,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 [$org, entrada_entera('toro_id') ?? 0],
             );
             if ($toro === null) {
-                $validacion->agregar('toro_id', 'Elegí el toro que la sirvió.');
+                $validacion->agregar('toro_id', 'Selecciona el toro que la sirvió.');
             }
         }
 
@@ -303,7 +303,7 @@ echo ayuda_pantalla('¿Cómo se lee esta pantalla?', [
 $errores = errores_formulario();
 $fallo = valor_previo('accion');
 
-$toros_opciones = ['' => 'Elegí el toro'];
+$toros_opciones = ['' => 'Selecciona el toro'];
 foreach (filas(
     "SELECT a.id, a.caravana_visual, a.raza FROM animales a
       WHERE a.organizacion_id = ? AND a.categoria = 'TORO' AND a.estado = 'ACTIVO'" . filtro_predio('a') . "
@@ -313,7 +313,7 @@ foreach (filas(
     $toros_opciones[(int) $toro['id']] = $toro['caravana_visual'] . ' · ' . ($toro['raza'] ?? '');
 }
 
-$pajuelas_opciones = ['' => 'Elegí la pajuela'];
+$pajuelas_opciones = ['' => 'Selecciona la pajuela'];
 foreach (filas(
     'SELECT id, codigo, toro, dosis_disponibles FROM pajuelas WHERE organizacion_id = ? ORDER BY codigo',
     [$org],
@@ -322,7 +322,7 @@ foreach (filas(
         . ' (' . (int) $pajuela_opcion['dosis_disponibles'] . ' dosis)';
 }
 
-$pendientes_opciones = ['' => 'Elegí el servicio'];
+$pendientes_opciones = ['' => 'Selecciona el servicio'];
 foreach (filas(
     "SELECT s.id, s.fecha, a.caravana_visual, a.numero_interno
        FROM servicios s JOIN animales a ON a.id = s.vaca_id
@@ -334,7 +334,7 @@ foreach (filas(
         ($pendiente['caravana_visual'] ?? $pendiente['numero_interno']) . ' — servida el ' . fecha_corta($pendiente['fecha']);
 }
 
-$gestando_opciones = ['' => 'Elegí la vaca'];
+$gestando_opciones = ['' => 'Selecciona la vaca'];
 foreach ($gestaciones as $abierta) {
     $gestando_opciones[(int) $abierta['id']] =
         ($abierta['caravana_visual'] ?? $abierta['numero_interno'])
@@ -463,7 +463,7 @@ if (puede('registrar_secado')) {
   <header>
     <div>
       <h2>Vacas que conviene revisar</h2>
-      <div class="sub">La decisión es del productor: acá está en qué se basa la sugerencia</div>
+      <div class="sub">La decisión es del productor: la tabla muestra los criterios de la sugerencia</div>
     </div>
     <?= insignia(numero(count($para_descarte)) . ' vacas', 'riesgo') ?>
   </header>

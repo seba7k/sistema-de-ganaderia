@@ -39,7 +39,7 @@ function calcular_fcr(float $kg_materia_seca, float $kg_ganados): ?float
  * Ganancia diaria sobre la cual un pesaje se considera anormal.
  *
  * Un novillo en terminación bien alimentado gana entre 1,2 y 1,8 kg por día. Más
- * de 2,5 sostenido no es biológico: casi siempre es un error de tipeo o de
+ * de 2,5 sostenido no es biológico: casi siempre es un error de digitación o de
  * identificación (se pesó otro animal).
  */
 const GDP_MAXIMA_NORMAL = 2.5;

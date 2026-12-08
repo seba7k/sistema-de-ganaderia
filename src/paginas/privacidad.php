@@ -21,7 +21,7 @@ if (!$es_terminos && $_SERVER['REQUEST_METHOD'] === 'POST' && $usuario !== null)
     if (verificar_csrf(isset($_POST['csrf']) && is_string($_POST['csrf']) ? $_POST['csrf'] : null)) {
         aceptar_privacidad((int) $usuario['id']);
         registrar_bitacora(organizacion_actual(), (int) $usuario['id'], 'RECIBE_POLITICA', 'aceptaciones_privacidad', null, 'Versión ' . VERSION_POLITICA);
-        flash('exito', 'Listo. Podés volver a leer la política cuando quieras desde «Mis datos y privacidad».');
+        flash('exito', 'Puedes consultar la política en cualquier momento desde «Mis datos y privacidad».');
     }
     redirigir(url('/'));
 }
@@ -58,7 +58,7 @@ $cuerpo = static function () use ($secciones, $pendiente): void {
 if ($usuario !== null) {
     abrir_pagina($titulo, 'Información para usuarios de Gestión Ganadera', $ruta_documento, [$titulo]);
     if ($pendiente) {
-        echo '<div class="mensaje info"><span class="marca-aviso">i</span><div>Antes de seguir, leé cómo se tratan tus datos. Es una sola vez por cada versión de la política.</div></div>';
+        echo '<div class="mensaje info"><span class="marca-aviso">i</span><div>Antes de seguir, lee cómo se tratan tus datos. Es una sola vez por cada versión de la política.</div></div>';
     }
     echo '<div class="bloque">';
     $cuerpo();

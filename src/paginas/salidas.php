@@ -8,7 +8,7 @@ require_once __DIR__ . '/../documentos_sag.php';
 /**
  * Salidas del predio: venta, faena o traslado a otro predio.
  *
- * Las reglas (bloqueo por resguardo, RUP, DIIO) viven en op_salida. Acá están
+ * Las reglas (bloqueo por resguardo, RUP, DIIO) viven en op_salida. Aquí están
  * el formulario, los animales que hoy no pueden salir, el historial y la
  * descarga del borrador de FMA y de la planilla para SIPEC.
  */
@@ -74,13 +74,13 @@ echo ayuda_pantalla('¿Cómo funcionan las salidas?', [
     'Bloqueo sanitario' => 'Un animal con un medicamento en período de resguardo no puede salir del predio. El sistema lo revisa a la fecha de la salida, esté o no validado el tratamiento por el MVA, y dice desde qué día puede salir.',
     'DIIO y RUP' => 'Cada animal tiene que tener su DIIO, y el predio de origen y el de destino su RUP. Son los datos del Formulario de Movimiento Animal (FMA).',
     'Traslado propio' => 'Si el RUP de destino es otro predio tuyo, los animales siguen activos y pasan a ese predio. Si es de un tercero, salen del inventario.',
-    'Documentos' => 'Cada salida deja listo un borrador del FMA en PDF y una planilla Excel con los DIIO para cargar en SIPEC Web. Revisá la planilla contra el formato vigente del SAG antes de subirla.',
+    'Documentos' => 'Cada salida deja listo un borrador del FMA en PDF y una planilla Excel con los DIIO para cargar en SIPEC Web. Revisa la planilla contra el formato vigente del SAG antes de subirla.',
 ]);
 
 $errores = errores_formulario();
 
 if ($origen !== null && trim((string) $origen['rup']) === '') {
-    echo '<div class="mensaje error"><span class="marca-aviso">!</span><div>El predio ' . h($origen['nombre']) . ' no tiene RUP. Cargalo en <a href="' . h(url('/predios')) . '">Predios</a> para poder registrar salidas.</div></div>';
+    echo '<div class="mensaje error"><span class="marca-aviso">!</span><div>El predio ' . h($origen['nombre']) . ' no tiene RUP. Regístralo en <a href="' . h(url('/predios')) . '">Predios</a> para poder registrar salidas.</div></div>';
 }
 
 echo abrir_alta('Registrar una salida', 'Desde ' . ($origen['nombre'] ?? '') . ($origen['rup'] ? ' · RUP ' . $origen['rup'] : ''), $errores !== []);

@@ -108,7 +108,7 @@ abrir_pagina(
 if (puede('registrar_tratamiento')) {
     $errores = errores_formulario();
 
-    $productos = ['' => 'Elegí el producto'];
+    $productos = ['' => 'Selecciona el producto'];
     foreach (filas(
         "SELECT id, nombre, dias_carencia_carne, stock_actual FROM insumos
           WHERE organizacion_id = ? AND tipo = 'VETERINARIO'" . filtro_predio('insumos') . ' ORDER BY nombre',
@@ -119,7 +119,7 @@ if (puede('registrar_tratamiento')) {
             . ' · quedan ' . numero((float) $producto['stock_actual'], 0);
     }
 
-    $corrales_opciones = ['' => 'Elegí un corral'];
+    $corrales_opciones = ['' => 'Selecciona un corral'];
     foreach (filas(
         'SELECT id, nombre FROM corrales WHERE organizacion_id = ?' . filtro_predio('corrales') . ' ORDER BY nombre',
         [$org],
@@ -159,7 +159,7 @@ if (puede('registrar_tratamiento')) {
         ]),
         campo('identificacion', 'O un animal puntual', $errores, 'text', '', [
             'placeholder' => 'DIIO, número interno o EID',
-            'ayuda' => 'Si lo completás, se aplica solo a ese animal',
+            'ayuda' => 'Si completas este campo, el tratamiento se aplica solo a ese animal',
         ]),
         campo('diagnostico', 'Diagnóstico', $errores, 'text', '', [
             'placeholder' => 'Ej: neumonía, queratoconjuntivitis',
@@ -214,7 +214,7 @@ if (puede('registrar_tratamiento')) {
   <div>
     <strong>Hay <?= numero($alterados) ?> tratamiento(s) validado(s) cuyos datos ya no coinciden con lo que firmó el MVA.</strong>
     Alguien los cambió fuera del sistema después de la validación. Están marcados como
-    «Alterado» en el historial: revisalos con el veterinario y con la bitácora.
+    «Alterado» en el historial: revísalos con el veterinario y con la bitácora.
   </div>
 </div>
 <?php endif; ?>
@@ -228,9 +228,9 @@ if (puede('registrar_tratamiento')) {
         <?php if ($puedo_validar): ?>
           Vas a validar como MVA N° <?= h($mi_mva['mva_numero']) ?> · RUT <?= h(rut_legible($mi_mva['mva_rut'])) ?>
         <?php elseif ($mi_mva !== null && $mi_mva['mva_numero'] !== null): ?>
-          Tu registro MVA venció el <?= fecha_corta($mi_mva['mva_vigente_hasta']) ?>: pedile al administrador que lo actualice
+          Tu registro MVA venció el <?= fecha_corta($mi_mva['mva_vigente_hasta']) ?>: solicítale al administrador que lo actualice
         <?php else: ?>
-          Para validar tenés que tener un registro MVA vigente: lo carga el administrador en Usuarios
+          La validación requiere un registro MVA vigente. Un administrador puede ingresarlo desde «Usuarios»
         <?php endif; ?>
       </div>
     </div>

@@ -10,7 +10,7 @@ abrir_pagina('Página no encontrada', '', '', ['No encontrada']);
     <div class="marca-error"><?= marca(44) ?></div>
     <h2 style="margin: 0 0 8px; font-size: 19px;">No existe esa página</h2>
     <p style="color: var(--tinta-2); margin: 0 auto var(--e3);">
-      Revisá la dirección o volvé al panel para empezar de nuevo.
+      Revisa la dirección o vuelve al panel para empezar de nuevo.
     </p>
     <a class="boton" href="<?= h(url('/')) ?>">Volver al panel</a>
   </div>

@@ -134,7 +134,6 @@ svg { flex-shrink: 0; }
 /* Títulos y cifras en ancho expandido */
 h1, h2, h3,
 .indicador .cifra,
-.modulo .remate .valor,
 .logo .texto strong {
   font-stretch: var(--ancho-titulo);
 }
@@ -590,64 +589,6 @@ h1, h2, h3,
 .indicador.riesgo .cifra { color: var(--riesgo); }
 .indicador.aviso  { --c: #d39a06; }
 .indicador.ok     { --c: var(--ok); }
-
-/* ============================================================
-   Accesos a módulos (portada)
-   ============================================================ */
-
-.modulos {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: var(--e2);
-  margin-bottom: var(--e2);
-}
-
-.modulo {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  grid-template-rows: auto 1fr auto;
-  column-gap: 14px;
-  background: var(--papel);
-  border: 1px solid var(--linea);
-  border-radius: var(--r-grande);
-  padding: 16px 18px;
-  color: var(--tinta);
-  transition: border-color .15s ease, box-shadow .15s ease;
-}
-.modulo:hover {
-  border-color: var(--linea-fuerte);
-  box-shadow: var(--sombra-2);
-  text-decoration: none;
-}
-.modulo .cabeza { display: contents; }
-.modulo .simbolo {
-  --c: var(--verde-600);
-  grid-row: 1 / 3;
-  width: 42px; height: 42px;
-  border-radius: var(--r);
-  display: grid; place-items: center;
-  background: color-mix(in srgb, var(--c) 12%, #fff);
-  color: var(--c);
-}
-.modulo .simbolo svg { width: 21px; height: 21px; }
-.modulo h3 { margin: 1px 0 0; font-size: 16px; font-weight: 750; letter-spacing: -.01em; }
-.modulo .descripcion {
-  grid-column: 2;
-  font-size: 13.5px;
-  color: var(--tinta-2);
-  margin: 3px 0 12px;
-  line-height: 1.45;
-}
-.modulo .remate {
-  grid-column: 1 / -1;
-  display: flex; align-items: baseline; gap: 7px;
-  padding-top: 12px;
-  border-top: 1px solid var(--linea-2);
-}
-.modulo .remate .valor { font-size: 21px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
-.modulo .remate .unidad { font-size: 13px; color: var(--tinta-2); }
-.modulo .remate .ir { margin-left: auto; font-size: 13.5px; color: var(--verde-600); font-weight: 650; }
-.modulo:hover .remate .ir { text-decoration: underline; text-underline-offset: 3px; }
 
 /* ============================================================
    Bloques y tablas
@@ -1439,7 +1380,6 @@ td form { display: inline; margin: 0; }
   .buscador-tabla { padding: 12px 16px; flex-wrap: wrap; }
   .buscador-tabla input { max-width: none; }
 
-  .modulos { grid-template-columns: 1fr; gap: 8px; }
 
   /* Avisos del panel: insignia y acción arriba, el texto ocupa todo el ancho */
   .lista-avisos tr {
@@ -1583,3 +1523,23 @@ td .boton.menudo:not(.peligro):hover { background: var(--lienzo); }
 .formulario-mva .formulario { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 4px 12px; min-width: 300px; }
 .formulario-mva .formulario .acciones { grid-column: 1 / -1; }
 .fila-edicion .formulario .acciones, .formulario-mva .formulario .acciones { display: flex; gap: 10px; align-items: center; }
+
+.campo-contrasena {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+.campo-contrasena input { flex: 1; min-width: 0; }
+.ver-contrasena {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--verde-600);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.ver-contrasena:hover { text-decoration: underline; }

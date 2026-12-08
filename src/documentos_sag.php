@@ -128,7 +128,7 @@ function xlsx_planilla_sipec(array $salida): string
                 ['RUT transportista', $salida['transportista_rut'] ?? ''],
                 ['Patente', $salida['patente'] ?? ''],
                 ['Cantidad de animales', (int) $salida['cantidad_animales']],
-                ['Aviso', 'Compará las columnas con la plantilla de carga vigente de SIPEC Web antes de subirla.'],
+                ['Aviso', 'Compara las columnas con la plantilla de carga vigente de SIPEC Web antes de subirla.'],
             ],
         ],
     ], 'Movimiento SIPEC ' . $salida['id']);

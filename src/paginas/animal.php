@@ -529,7 +529,7 @@ if (puede('editar_animal')) {
     };
 
     // No es lo mismo un animal comprado, que no tiene padres en el predio, que
-    // uno nacido acá antes de que se llevara registro.
+    // uno nacido aquí antes de que se llevara registro.
     $sin_registro = $animal['origen'] === 'NACIDO_EN_PREDIO' ? 'Sin registrar' : 'Comprado: sin datos';
 
     $nodo_madre = $animal['madre_id'] !== null
