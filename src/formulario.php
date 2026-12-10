@@ -263,6 +263,59 @@ class Validacion
    ============================================================ */
 
 /** @param array<string, string> $errores */
+/**
+ * Campos de texto con autocompletado (app.js → sugerencias), según el campo:
+ *
+ *  · animales:   se elige un animal que ya existe (identificación, madre, padre).
+ *  · existentes: se escribe la identificación de un animal NUEVO; en vez de
+ *                sugerir, avisa si ese número ya está registrado.
+ *  · valores:    textos que se repiten (raza, causa, comprador, transportista…);
+ *                sugiere lo ya cargado, y algunos completan campos vecinos.
+ *
+ * Los datos personales y los textos libres no llevan autocompletado.
+ * Se puede forzar con 'sugerir' en $opciones, o apagar con 'sugerir' => false.
+ */
+const CAMPOS_ANIMALES = ['identificacion' => '', 'identificaciones' => '', 'q' => '', 'madre' => 'HEMBRA', 'padre' => 'MACHO'];
+const CAMPOS_EXISTENTES = ['caravana_visual', 'numero_interno', 'eid'];
+const CAMPOS_VALORES = [
+    'raza', 'causa', 'motivo', 'diagnostico', 'comprador', 'transportista', 'transportista_rut', 'patente',
+    'destino_rup', 'destino_nombre', 'destino_comuna', 'principio_activo', 'comuna', 'region',
+];
+
+function atributos_sugerencias(string $nombre, array $opciones = []): string
+{
+    $modo = $opciones['sugerir'] ?? null;
+    if ($modo === false) {
+        return '';
+    }
+    $modo ??= match (true) {
+        array_key_exists($nombre, CAMPOS_ANIMALES) => 'animales',
+        in_array($nombre, CAMPOS_EXISTENTES, true) => 'existentes',
+        in_array($nombre, CAMPOS_VALORES, true) => 'valores',
+        default => null,
+    };
+    if ($modo === null) {
+        return '';
+    }
+
+    $html = ' data-sugerir="' . h($modo) . '" autocomplete="off"';
+    if ($modo === 'animales' || $modo === 'existentes') {
+        $html .= ' spellcheck="false" autocapitalize="characters"';
+    }
+    if ($modo === 'animales') {
+        $sexo = !empty($opciones['solo_hembras']) ? 'HEMBRA' : (CAMPOS_ANIMALES[$nombre] ?? '');
+        $html .= ($nombre === 'identificaciones' ? ' data-sugerir-varios' : '')
+            . ($sexo !== '' ? ' data-sugerir-sexo="' . $sexo . '"' : '');
+    }
+    if ($modo === 'existentes' && isset($opciones['excluir_animal'])) {
+        $html .= ' data-sugerir-excluir="' . (int) $opciones['excluir_animal'] . '"';
+    }
+    if ($modo === 'valores') {
+        $html .= ' data-sugerir-campo="' . h((string) ($opciones['sugerir_campo'] ?? $nombre)) . '"';
+    }
+    return $html;
+}
+
 function campo(
     string $nombre,
     string $etiqueta,
@@ -294,13 +347,8 @@ function campo(
     if (isset($opciones['obligatorio'])) {
         $extra .= ' required';
     }
-    /* Los campos donde se identifica un animal sugieren mientras se escribe
-       (app.js consulta /sugerencias/animales). En una lista separada por comas
-       o por líneas, la sugerencia completa el último animal escrito. */
-    if ($tipo !== 'select' && (!empty($opciones['sugerir_animales']) || in_array($nombre, ['identificacion', 'identificaciones'], true))) {
-        $extra .= ' data-sugerir="animales" autocomplete="off" spellcheck="false" autocapitalize="characters"'
-            . ($nombre === 'identificaciones' ? ' data-sugerir-varios' : '')
-            . (!empty($opciones['solo_hembras']) ? ' data-sugerir-sexo="HEMBRA"' : '');
+    if ($tipo !== 'select') {
+        $extra .= atributos_sugerencias($nombre, $opciones);
     }
     if ($error !== null) {
         $extra .= ' aria-invalid="true"';

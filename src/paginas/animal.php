@@ -394,9 +394,9 @@ if (puede('editar_animal')) {
     );
     echo formulario($volver_ficha, implode('', [
         '<input type="hidden" name="accion" value="editar">',
-        campo('caravana_visual', 'DIIO (caravana)', $errores_ficha, 'text', (string) ($animal['caravana_visual'] ?? '')),
-        campo('numero_interno', 'Número interno', $errores_ficha, 'text', (string) ($animal['numero_interno'] ?? '')),
-        campo('eid', 'EID (chip)', $errores_ficha, 'text', (string) ($animal['eid'] ?? ''), ['maxlength' => 18]),
+        campo('caravana_visual', 'DIIO (caravana)', $errores_ficha, 'text', (string) ($animal['caravana_visual'] ?? ''), ['excluir_animal' => (int) $animal['id']]),
+        campo('numero_interno', 'Número interno', $errores_ficha, 'text', (string) ($animal['numero_interno'] ?? ''), ['excluir_animal' => (int) $animal['id']]),
+        campo('eid', 'EID (chip)', $errores_ficha, 'text', (string) ($animal['eid'] ?? ''), ['maxlength' => 18, 'excluir_animal' => (int) $animal['id']]),
         campo('sexo', 'Sexo', $errores_ficha, 'select', $animal['sexo'], ['items' => [
             'HEMBRA' => 'Hembra', 'MACHO' => 'Macho', 'MACHO_CASTRADO' => 'Macho castrado',
         ]]),

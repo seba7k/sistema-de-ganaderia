@@ -379,42 +379,59 @@
   }
 
   /* --------------------------------------------------------
-     Sugerencias de animales al escribir
+     Autocompletado al escribir
 
-     En los campos marcados con data-sugerir="animales" aparece, debajo,
-     una lista de los animales que coinciden con lo escrito (DIIO, número
-     interno o EID), con su categoría y corral. Sigue el patrón de
-     combobox accesible: flechas para moverse, Enter para elegir, Escape
-     para cerrar, y el lector de pantalla anuncia cuántos hay.
+     Los campos con data-sugerir muestran, debajo, una lista que se
+     arma mientras se escribe. Hay tres modos (ver formulario.php):
 
-     En los campos de varios animales (data-sugerir-varios), separados
-     por comas o líneas, la sugerencia completa el último que se escribió.
+     · animales:   animales que coinciden por DIIO, número interno o
+                   EID, con categoría y corral; se elige uno.
+     · existentes: al dar de alta, avisa si ese número ya está
+                   registrado (no se elige nada: es una advertencia).
+     · valores:    textos ya cargados (raza, comprador, transportista…);
+                   al elegir, completa los campos que suelen ir juntos.
+
+     Sigue el patrón de combobox accesible: flechas para moverse, Enter
+     para elegir, Escape para cerrar, y el lector de pantalla anuncia
+     cuántas sugerencias hay. En los campos de varios animales
+     (data-sugerir-varios) completa el último que se escribió.
      -------------------------------------------------------- */
-  function sugerenciasAnimales() {
-    const direccion = document.body.dataset.sugerencias;
-    if (!direccion) return;
+  function sugerencias() {
+    const direcciones = {
+      animales: document.body.dataset.sugerencias,
+      existentes: document.body.dataset.sugerencias,
+      valores: document.body.dataset.sugerenciasValores,
+    };
     let contador = 0;
 
-    document.querySelectorAll('[data-sugerir="animales"]').forEach((campo) => {
+    const conParametros = (base, parametros) => base + (base.includes('?') ? '&' : '?')
+      + Object.entries(parametros).filter(([, v]) => v !== undefined && v !== '')
+        .map(([k, v]) => k + '=' + encodeURIComponent(v)).join('&');
+
+    document.querySelectorAll('[data-sugerir]').forEach((campo) => {
+      const modo = campo.dataset.sugerir;
+      const direccion = direcciones[modo];
+      if (!direccion) return;
       const varios = campo.hasAttribute('data-sugerir-varios');
       const id = 'sugerencias-' + (++contador);
       const lista = document.createElement('ul');
       lista.id = id;
-      lista.className = 'sugerencias';
+      lista.className = 'sugerencias' + (modo === 'existentes' ? ' sugerencias-aviso' : '');
       lista.setAttribute('role', 'listbox');
       lista.hidden = true;
       const anuncio = document.createElement('div');
       anuncio.className = 'solo-lector';
       anuncio.setAttribute('aria-live', 'polite');
 
-      const contenedor = campo.parentElement;
-      contenedor.classList.add('con-sugerencias');
+      campo.parentElement.classList.add('con-sugerencias');
       campo.insertAdjacentElement('afterend', lista);
       lista.insertAdjacentElement('afterend', anuncio);
-      campo.setAttribute('role', 'combobox');
-      campo.setAttribute('aria-autocomplete', 'list');
+      if (modo !== 'existentes') {
+        campo.setAttribute('role', 'combobox');
+        campo.setAttribute('aria-autocomplete', 'list');
+        campo.setAttribute('aria-expanded', 'false');
+      }
       campo.setAttribute('aria-controls', id);
-      campo.setAttribute('aria-expanded', 'false');
 
       let opciones = [];
       let activa = -1;
@@ -431,7 +448,7 @@
       const cerrar = () => {
         lista.hidden = true;
         lista.replaceChildren();
-        campo.setAttribute('aria-expanded', 'false');
+        if (modo !== 'existentes') campo.setAttribute('aria-expanded', 'false');
         campo.removeAttribute('aria-activedescendant');
         opciones = [];
         activa = -1;
@@ -448,89 +465,151 @@
         });
       };
 
+      /* Al elegir un valor que trae compañeros (el RUT y la patente de un
+         transportista), se completan los campos vecinos que estén vacíos:
+         lo escrito a mano no se pisa. */
+      const completarVecinos = (completa) => {
+        if (!completa || !campo.form) return;
+        Object.entries(completa).forEach(([nombre, valor]) => {
+          const vecino = campo.form.elements.namedItem(nombre);
+          if (vecino && 'value' in vecino && vecino.value.trim() === '') {
+            vecino.value = valor;
+            vecino.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+        });
+      };
+
       const elegir = (indice) => {
-        const animal = opciones[indice];
-        if (!animal) return;
+        const item = opciones[indice];
+        if (!item) return;
         if (varios) {
           const separador = campo.value.includes('\n') ? '\n' : ', ';
           const partes = campo.value.split(/[,;\n]/).map((p) => p.trim()).filter(Boolean);
           partes.pop();
-          if (!partes.includes(animal.valor)) partes.push(animal.valor);
+          if (!partes.includes(item.valor)) partes.push(item.valor);
           campo.value = partes.join(separador) + separador;
         } else {
-          campo.value = animal.valor;
+          campo.value = item.valor;
         }
+        completarVecinos(item.completa);
         cerrar();
         campo.focus();
         campo.dispatchEvent(new Event('change', { bubbles: true }));
       };
 
-      const mostrar = (animales) => {
-        opciones = animales;
+      const fila = (principal, detalle, elegible, indice) => {
+        const item = document.createElement('li');
+        const fuerte = document.createElement('strong');
+        fuerte.textContent = principal;
+        item.appendChild(fuerte);
+        if (detalle) {
+          const texto = document.createElement('span');
+          texto.textContent = detalle;
+          item.appendChild(texto);
+        }
+        if (elegible) {
+          item.id = id + '-' + indice;
+          item.setAttribute('role', 'option');
+          item.setAttribute('aria-selected', 'false');
+          // mousedown y no click: así se elige antes de que el campo pierda el foco.
+          item.addEventListener('mousedown', (evento) => {
+            evento.preventDefault();
+            elegir(indice);
+          });
+        } else {
+          item.className = 'sugerencias-registrado';
+        }
+        return item;
+      };
+
+      const detalleAnimal = (animal) => {
+        const partes = [];
+        if (animal.diio && animal.diio !== animal.valor) partes.push('DIIO ' + animal.diio);
+        if (animal.interno && animal.interno !== animal.valor) partes.push('Interno ' + animal.interno);
+        partes.push(animal.categoria);
+        if (animal.estado) partes.push(animal.estado);
+        else partes.push(animal.corral || 'sin corral');
+        if (modo === 'existentes' && animal.predio) partes.push(animal.predio);
+        return partes.join(' · ');
+      };
+
+      const mostrar = (items) => {
+        opciones = modo === 'existentes' ? [] : items;
         activa = -1;
         lista.replaceChildren();
-        if (!animales.length) {
+
+        if (modo === 'existentes') {
+          // Sin coincidencias no hay nada que advertir: la lista no aparece.
+          if (!items.length) return cerrar();
+          const exacto = items.find((a) => a.exacto);
+          const titulo = document.createElement('li');
+          titulo.className = 'sugerencias-titulo';
+          titulo.textContent = exacto
+            ? '«' + exacto.valor + '» ya está registrado. Usa otro número.'
+            : 'Ya registrados con números parecidos:';
+          lista.appendChild(titulo);
+          items.forEach((animal) => lista.appendChild(fila(animal.valor, detalleAnimal(animal), false)));
+          anuncio.textContent = exacto ? exacto.valor + ' ya está registrado.' : '';
+        } else if (!items.length) {
           const vacio = document.createElement('li');
           vacio.className = 'sugerencias-vacio';
-          vacio.textContent = 'No hay animales activos con «' + fragmento() + '» en este predio.';
+          vacio.textContent = modo === 'animales'
+            ? 'No hay animales activos con «' + fragmento() + '» en este predio.'
+            : 'Sin registros anteriores. Se guardará lo que escribas.';
           lista.appendChild(vacio);
           anuncio.textContent = 'Sin coincidencias.';
         } else {
-          animales.forEach((animal, i) => {
-            const item = document.createElement('li');
-            item.id = id + '-' + i;
-            item.setAttribute('role', 'option');
-            item.setAttribute('aria-selected', 'false');
-            const principal = document.createElement('strong');
-            principal.textContent = animal.valor;
-            const detalle = document.createElement('span');
-            const extra = [];
-            if (animal.diio && animal.diio !== animal.valor) extra.push('DIIO ' + animal.diio);
-            if (animal.interno && animal.interno !== animal.valor) extra.push('Interno ' + animal.interno);
-            extra.push(animal.categoria);
-            extra.push(animal.corral || 'sin corral');
-            detalle.textContent = extra.join(' · ');
-            item.append(principal, detalle);
-            // mousedown y no click: así se elige antes de que el campo pierda el foco.
-            item.addEventListener('mousedown', (evento) => {
-              evento.preventDefault();
-              elegir(i);
-            });
-            lista.appendChild(item);
+          items.forEach((item, i) => {
+            const detalle = modo === 'animales'
+              ? detalleAnimal(item)
+              : [item.veces > 1 ? item.veces + ' veces' : '', ...Object.values(item.completa || {})].filter(Boolean).join(' · ');
+            lista.appendChild(fila(item.valor, detalle, true, i));
           });
-          anuncio.textContent = animales.length + (animales.length === 1 ? ' sugerencia.' : ' sugerencias.') + ' Usa las flechas para elegir.';
+          anuncio.textContent = items.length + (items.length === 1 ? ' sugerencia.' : ' sugerencias.') + ' Usa las flechas para elegir.';
         }
+
         // Pegada al borde del campo, aunque debajo haya botones (lector RFID).
         lista.style.top = (campo.offsetTop + campo.offsetHeight) + 'px';
         lista.hidden = false;
-        campo.setAttribute('aria-expanded', 'true');
+        if (modo !== 'existentes') campo.setAttribute('aria-expanded', 'true');
       };
 
       const buscar = () => {
         const texto = fragmento();
         if (texto.length < 1) return cerrar();
         const numero = ++pedido;
-        const url = direccion + (direccion.includes('?') ? '&' : '?') + 'q=' + encodeURIComponent(texto)
-          + (campo.dataset.sugerirSexo ? '&sexo=' + encodeURIComponent(campo.dataset.sugerirSexo) : '');
+        const url = modo === 'valores'
+          ? conParametros(direccion, { campo: campo.dataset.sugerirCampo, q: texto })
+          : conParametros(direccion, {
+            q: texto,
+            sexo: campo.dataset.sugerirSexo,
+            todos: modo === 'existentes' ? '1' : '',
+            excluir: campo.dataset.sugerirExcluir,
+          });
         fetch(url, { headers: { Accept: 'application/json' }, credentials: 'same-origin' })
-          .then((r) => (r.ok ? r.json() : { animales: [] }))
+          .then((r) => (r.ok ? r.json() : {}))
           .then((datos) => {
-            // Si se siguió escribiendo, esta respuesta ya no corresponde.
+            // Si se siguió escribiendo o se salió del campo, la respuesta ya no corresponde.
             if (numero !== pedido || document.activeElement !== campo) return;
-            mostrar(Array.isArray(datos.animales) ? datos.animales : []);
+            const items = modo === 'valores' ? datos.valores : datos.animales;
+            mostrar(Array.isArray(items) ? items : []);
           })
           .catch(() => cerrar());
       };
 
       campo.addEventListener('input', () => {
         clearTimeout(espera);
-        espera = setTimeout(buscar, 150);
+        espera = setTimeout(buscar, modo === 'existentes' ? 300 : 150);
       });
       campo.addEventListener('focus', () => {
         if (fragmento()) buscar();
       });
       campo.addEventListener('blur', () => setTimeout(cerrar, 120));
       campo.addEventListener('keydown', (evento) => {
+        if (evento.key === 'Escape' && !lista.hidden) {
+          evento.preventDefault();
+          return cerrar();
+        }
         if (lista.hidden || !opciones.length) {
           if (evento.key === 'ArrowDown' && fragmento()) buscar();
           return;
@@ -545,9 +624,6 @@
           // Con una sugerencia marcada, Enter la elige y no envía el formulario.
           evento.preventDefault();
           elegir(activa);
-        } else if (evento.key === 'Escape') {
-          evento.preventDefault();
-          cerrar();
         } else if (evento.key === 'Tab' && activa >= 0) {
           elegir(activa);
         }
@@ -572,7 +648,7 @@
       });
     });
     anularConMotivo();
-    sugerenciasAnimales();
+    sugerencias();
     menuEscritorio();
     cajonMovil();
     filasEnlazadas();

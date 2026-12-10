@@ -1595,3 +1595,24 @@ td .boton.menudo:not(.peligro):hover { background: var(--lienzo); }
 @media (prefers-reduced-motion: no-preference) {
   .sugerencias [role="option"] { transition: background-color .12s ease; }
 }
+
+/* Aviso de «ya registrado» al dar de alta: informa, no se elige. */
+.sugerencias-titulo {
+  padding: 8px 12px 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--tinta-2);
+}
+.sugerencias-aviso { border-color: var(--aviso-borde); }
+.sugerencias-aviso .sugerencias-titulo { color: var(--aviso); }
+.sugerencias-registrado {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 12px;
+  border-radius: var(--r-chico);
+  background: var(--aviso-fondo);
+  margin-top: 2px;
+}
+.sugerencias-registrado strong { color: var(--tinta); }
+.sugerencias-registrado span { font-size: 13px; color: var(--tinta-2); }

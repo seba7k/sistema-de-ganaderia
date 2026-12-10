@@ -306,7 +306,7 @@ if (puede('registrar_baja')) {
       <?= campo_ruta('/hacienda') ?>
       <div class="campo">
         <label for="q">Buscar animal</label>
-        <input type="search" id="q" name="q" value="<?= h($busqueda) ?>" placeholder="DIIO, número interno o EID">
+        <input type="search" id="q" name="q" value="<?= h($busqueda) ?>" placeholder="DIIO, número interno o EID"<?= atributos_sugerencias('q') ?>>
       </div>
       <div class="campo">
         <label for="corral">Corral</label>

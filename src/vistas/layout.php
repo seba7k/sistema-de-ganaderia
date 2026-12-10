@@ -233,7 +233,7 @@ function abrir_pagina(
 <script src="<?= h(recurso('app.js')) ?>" defer></script>
 <script src="<?= h(recurso('app/lector.js')) ?>" defer></script>
 </head>
-<body data-csrf="<?= h(token_csrf()) ?>" data-sugerencias="<?= h(url('/sugerencias/animales')) ?>" data-inactividad="<?= MINUTOS_INACTIVIDAD ?>" data-salir="<?= h(url_con('/salir', ['inactividad' => '1'])) ?>" data-mantener="<?= h(url('/mantener-sesion')) ?>">
+<body data-csrf="<?= h(token_csrf()) ?>" data-sugerencias="<?= h(url('/sugerencias/animales')) ?>" data-sugerencias-valores="<?= h(url('/sugerencias/valores')) ?>" data-inactividad="<?= MINUTOS_INACTIVIDAD ?>" data-salir="<?= h(url_con('/salir', ['inactividad' => '1'])) ?>" data-mantener="<?= h(url('/mantener-sesion')) ?>">
 
 <a class="saltar" href="#contenido">Saltar al contenido</a>
 
