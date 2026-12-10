@@ -21,7 +21,9 @@ require_once __DIR__ . '/dominio/mva.php';
 
 function cargar_datos_demo(PDO $pdo): void
 {
-    $hash = hash_password('demo1234');
+    // Contraseña de las cuentas de prueba (admin, vet, operario y tractor).
+    // Solo existen con 'demo' => true: en producción no se crean.
+    $hash = hash_password('Admin12345');
     $hoy = new DateTimeImmutable('today');
     $f = static fn (DateTimeImmutable $fecha): string => $fecha->format('Y-m-d');
 
