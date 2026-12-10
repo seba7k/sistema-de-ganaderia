@@ -148,11 +148,6 @@ function modulos(): array
                 'detalle' => 'Qué falló y a quién se avisa automáticamente',
                 'permiso' => 'ver_errores', 'rapido' => false,
             ],
-            [
-                'ruta' => '/app/', 'icono' => icono('app'), 'color' => '#0f2417', 'nombre' => 'App de terreno',
-                'detalle' => 'Manga y corral sin señal: se instala en el teléfono',
-                'permiso' => 'usar_app', 'rapido' => false,
-            ],
         ],
     ];
 }
