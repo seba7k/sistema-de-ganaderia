@@ -212,6 +212,7 @@ $paginas = array(
     '/exportar'     => 'exportar',
     '/salidas'      => 'salidas',
     '/errores'      => 'errores',
+    '/sugerencias/animales' => 'sugerencias',
 );
 
 // Sin gestión avanzada, esas pantallas no existen: el sistema queda en el ciclo

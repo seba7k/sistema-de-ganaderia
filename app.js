@@ -379,6 +379,183 @@
   }
 
   /* --------------------------------------------------------
+     Sugerencias de animales al escribir
+
+     En los campos marcados con data-sugerir="animales" aparece, debajo,
+     una lista de los animales que coinciden con lo escrito (DIIO, número
+     interno o EID), con su categoría y corral. Sigue el patrón de
+     combobox accesible: flechas para moverse, Enter para elegir, Escape
+     para cerrar, y el lector de pantalla anuncia cuántos hay.
+
+     En los campos de varios animales (data-sugerir-varios), separados
+     por comas o líneas, la sugerencia completa el último que se escribió.
+     -------------------------------------------------------- */
+  function sugerenciasAnimales() {
+    const direccion = document.body.dataset.sugerencias;
+    if (!direccion) return;
+    let contador = 0;
+
+    document.querySelectorAll('[data-sugerir="animales"]').forEach((campo) => {
+      const varios = campo.hasAttribute('data-sugerir-varios');
+      const id = 'sugerencias-' + (++contador);
+      const lista = document.createElement('ul');
+      lista.id = id;
+      lista.className = 'sugerencias';
+      lista.setAttribute('role', 'listbox');
+      lista.hidden = true;
+      const anuncio = document.createElement('div');
+      anuncio.className = 'solo-lector';
+      anuncio.setAttribute('aria-live', 'polite');
+
+      const contenedor = campo.parentElement;
+      contenedor.classList.add('con-sugerencias');
+      campo.insertAdjacentElement('afterend', lista);
+      lista.insertAdjacentElement('afterend', anuncio);
+      campo.setAttribute('role', 'combobox');
+      campo.setAttribute('aria-autocomplete', 'list');
+      campo.setAttribute('aria-controls', id);
+      campo.setAttribute('aria-expanded', 'false');
+
+      let opciones = [];
+      let activa = -1;
+      let espera = null;
+      let pedido = 0;
+
+      // Lo que se está escribiendo: todo el campo, o el último de la lista.
+      const fragmento = () => {
+        if (!varios) return campo.value.trim();
+        const partes = campo.value.split(/[,;\n]/);
+        return partes[partes.length - 1].trim();
+      };
+
+      const cerrar = () => {
+        lista.hidden = true;
+        lista.replaceChildren();
+        campo.setAttribute('aria-expanded', 'false');
+        campo.removeAttribute('aria-activedescendant');
+        opciones = [];
+        activa = -1;
+      };
+
+      const marcar = (indice) => {
+        activa = indice;
+        lista.querySelectorAll('[role="option"]').forEach((el, i) => {
+          el.setAttribute('aria-selected', String(i === indice));
+          if (i === indice) {
+            campo.setAttribute('aria-activedescendant', el.id);
+            el.scrollIntoView({ block: 'nearest' });
+          }
+        });
+      };
+
+      const elegir = (indice) => {
+        const animal = opciones[indice];
+        if (!animal) return;
+        if (varios) {
+          const separador = campo.value.includes('\n') ? '\n' : ', ';
+          const partes = campo.value.split(/[,;\n]/).map((p) => p.trim()).filter(Boolean);
+          partes.pop();
+          if (!partes.includes(animal.valor)) partes.push(animal.valor);
+          campo.value = partes.join(separador) + separador;
+        } else {
+          campo.value = animal.valor;
+        }
+        cerrar();
+        campo.focus();
+        campo.dispatchEvent(new Event('change', { bubbles: true }));
+      };
+
+      const mostrar = (animales) => {
+        opciones = animales;
+        activa = -1;
+        lista.replaceChildren();
+        if (!animales.length) {
+          const vacio = document.createElement('li');
+          vacio.className = 'sugerencias-vacio';
+          vacio.textContent = 'No hay animales activos con «' + fragmento() + '» en este predio.';
+          lista.appendChild(vacio);
+          anuncio.textContent = 'Sin coincidencias.';
+        } else {
+          animales.forEach((animal, i) => {
+            const item = document.createElement('li');
+            item.id = id + '-' + i;
+            item.setAttribute('role', 'option');
+            item.setAttribute('aria-selected', 'false');
+            const principal = document.createElement('strong');
+            principal.textContent = animal.valor;
+            const detalle = document.createElement('span');
+            const extra = [];
+            if (animal.diio && animal.diio !== animal.valor) extra.push('DIIO ' + animal.diio);
+            if (animal.interno && animal.interno !== animal.valor) extra.push('Interno ' + animal.interno);
+            extra.push(animal.categoria);
+            extra.push(animal.corral || 'sin corral');
+            detalle.textContent = extra.join(' · ');
+            item.append(principal, detalle);
+            // mousedown y no click: así se elige antes de que el campo pierda el foco.
+            item.addEventListener('mousedown', (evento) => {
+              evento.preventDefault();
+              elegir(i);
+            });
+            lista.appendChild(item);
+          });
+          anuncio.textContent = animales.length + (animales.length === 1 ? ' sugerencia.' : ' sugerencias.') + ' Usa las flechas para elegir.';
+        }
+        // Pegada al borde del campo, aunque debajo haya botones (lector RFID).
+        lista.style.top = (campo.offsetTop + campo.offsetHeight) + 'px';
+        lista.hidden = false;
+        campo.setAttribute('aria-expanded', 'true');
+      };
+
+      const buscar = () => {
+        const texto = fragmento();
+        if (texto.length < 1) return cerrar();
+        const numero = ++pedido;
+        const url = direccion + (direccion.includes('?') ? '&' : '?') + 'q=' + encodeURIComponent(texto)
+          + (campo.dataset.sugerirSexo ? '&sexo=' + encodeURIComponent(campo.dataset.sugerirSexo) : '');
+        fetch(url, { headers: { Accept: 'application/json' }, credentials: 'same-origin' })
+          .then((r) => (r.ok ? r.json() : { animales: [] }))
+          .then((datos) => {
+            // Si se siguió escribiendo, esta respuesta ya no corresponde.
+            if (numero !== pedido || document.activeElement !== campo) return;
+            mostrar(Array.isArray(datos.animales) ? datos.animales : []);
+          })
+          .catch(() => cerrar());
+      };
+
+      campo.addEventListener('input', () => {
+        clearTimeout(espera);
+        espera = setTimeout(buscar, 150);
+      });
+      campo.addEventListener('focus', () => {
+        if (fragmento()) buscar();
+      });
+      campo.addEventListener('blur', () => setTimeout(cerrar, 120));
+      campo.addEventListener('keydown', (evento) => {
+        if (lista.hidden || !opciones.length) {
+          if (evento.key === 'ArrowDown' && fragmento()) buscar();
+          return;
+        }
+        if (evento.key === 'ArrowDown') {
+          evento.preventDefault();
+          marcar((activa + 1) % opciones.length);
+        } else if (evento.key === 'ArrowUp') {
+          evento.preventDefault();
+          marcar(activa <= 0 ? opciones.length - 1 : activa - 1);
+        } else if (evento.key === 'Enter' && activa >= 0) {
+          // Con una sugerencia marcada, Enter la elige y no envía el formulario.
+          evento.preventDefault();
+          elegir(activa);
+        } else if (evento.key === 'Escape') {
+          evento.preventDefault();
+          cerrar();
+        } else if (evento.key === 'Tab' && activa >= 0) {
+          elegir(activa);
+        }
+      });
+    });
+  }
+
+  /* --------------------------------------------------------
      Arranque
      -------------------------------------------------------- */
   function iniciar() {
@@ -395,6 +572,7 @@
       });
     });
     anularConMotivo();
+    sugerenciasAnimales();
     menuEscritorio();
     cajonMovil();
     filasEnlazadas();

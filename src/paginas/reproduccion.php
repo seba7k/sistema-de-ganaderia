@@ -347,7 +347,7 @@ if (puede('registrar_servicio')) {
     echo formulario(url('/reproduccion'), implode('', [
         '<input type="hidden" name="accion" value="servicio">',
         campo('identificacion', 'Vaca', $errores, 'text', '', [
-            'obligatorio' => true, 'placeholder' => 'DIIO o número interno',
+            'obligatorio' => true, 'placeholder' => 'DIIO o número interno', 'solo_hembras' => true,
         ]),
         campo('fecha', 'Fecha del servicio', $errores, 'date', hoy(), ['obligatorio' => true, 'max' => hoy()]),
         campo('tipo', 'Tipo', $errores, 'select', 'MONTA_NATURAL', ['items' => [
@@ -389,7 +389,7 @@ if (puede('registrar_parto')) {
             'items' => $gestando_opciones, 'ayuda' => 'Las que tienen una gestación registrada',
         ]),
         campo('identificacion', 'O la vaca por su identificación', $errores, 'text', '', [
-            'placeholder' => 'DIIO, número interno o EID', 'ayuda' => 'Si el servicio no estaba anotado',
+            'placeholder' => 'DIIO, número interno o EID', 'ayuda' => 'Si el servicio no estaba anotado', 'solo_hembras' => true,
         ]),
         campo('fecha', 'Fecha del parto', $errores, 'date', hoy(), ['obligatorio' => true, 'max' => hoy()]),
         campo('resultado', 'Resultado', $errores, 'select', 'VIVO', ['items' => [
@@ -424,7 +424,7 @@ if (puede('registrar_secado')) {
     echo formulario(url('/reproduccion'), implode('', [
         '<input type="hidden" name="accion" value="secado">',
         campo('identificacion', 'Vaca', $errores, 'text', '', [
-            'obligatorio' => true, 'placeholder' => 'DIIO, número interno o EID',
+            'obligatorio' => true, 'placeholder' => 'DIIO, número interno o EID', 'solo_hembras' => true,
         ]),
         campo('fecha', 'Fecha de secado', $errores, 'date', hoy(), ['obligatorio' => true, 'max' => hoy()]),
     ]), 'Registrar secado');

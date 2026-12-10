@@ -294,6 +294,14 @@ function campo(
     if (isset($opciones['obligatorio'])) {
         $extra .= ' required';
     }
+    /* Los campos donde se identifica un animal sugieren mientras se escribe
+       (app.js consulta /sugerencias/animales). En una lista separada por comas
+       o por líneas, la sugerencia completa el último animal escrito. */
+    if ($tipo !== 'select' && (!empty($opciones['sugerir_animales']) || in_array($nombre, ['identificacion', 'identificaciones'], true))) {
+        $extra .= ' data-sugerir="animales" autocomplete="off" spellcheck="false" autocapitalize="characters"'
+            . ($nombre === 'identificaciones' ? ' data-sugerir-varios' : '')
+            . (!empty($opciones['solo_hembras']) ? ' data-sugerir-sexo="HEMBRA"' : '');
+    }
     if ($error !== null) {
         $extra .= ' aria-invalid="true"';
         $descripciones[] = $id_error;
